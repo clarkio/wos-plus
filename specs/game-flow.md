@@ -471,7 +471,7 @@ word from what that player typed in chat.
 
 - **Given** the view is showing the Christmas theme
 - **When** a level is passed, with any number of stars, cleared or not
-- **Then** Santa floats in on a cloud from the right side of the screen, stops
+- **Then** Santa floats in from the right side of the screen, stops
   just above where the snowman stands in the bottom-right corner, says
   "Ho ho!" in a speech bubble, and floats back out
 - **And**, if the sounds are switched on, a "ho ho" plays once, in place of the
