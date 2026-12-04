@@ -1,0 +1,373 @@
+/* ==========================================================================
+   "Christmas" theme
+   --------------------------------------------------------------------------
+   Festive skin: a deep pine-night backdrop, holly-red, evergreen and gold
+   borders, Mountains of Christmas headings, a tree on the word log, holly in
+   the top corners, a string of twinkling lights along the top edge and a
+   gentle snowfall across the screen.
+
+   Applied when the document root carries `data-theme="christmas"`. Shared by
+   both the player and streamer views. Like the other seasonal themes, only
+   visual properties are touched here: the grid layout, sizing logic and every
+   id/class the spectator script drives (#level-value, #correct-words-log,
+   .word-group, .correct-word, …) are left as they are. Corners stay squarish
+   (4–6px) and glows small, so they fit inside the existing gutters.
+
+   Mountains of Christmas is used for headings and labels only. Words, letters
+   and numbers stay in Fredoka so they remain easy to read on stream.
+
+   Motion follows web.dev / Chrome's motion guidance: only `transform` and
+   `opacity` are animated (compositor-only, cheap in an OBS browser source);
+   the snow exists only under `prefers-reduced-motion: no-preference`, and the
+   lights stay lit but still otherwise. The twinkle is a slow fade, far below
+   three flashes a second.
+   ========================================================================== */
+
+/* --- Grid backdrop: pine night with a faint warm glow ---------------------- */
+[data-theme="christmas"] .player-wos-main-grid,
+[data-theme="christmas"] .streamer-wos-main-grid {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(243, 199, 74, 0.1) 0, rgba(243, 199, 74, 0) 55%),
+    radial-gradient(circle at 85% 4%, rgba(159, 211, 239, 0.07) 0, rgba(159, 211, 239, 0) 30%),
+    var(--xm-night);
+  font-family: var(--font-ui);
+}
+
+/* --- Board: holly-red panel ---------------------------------------------- */
+[data-theme="christmas"] .player-wos-board-container,
+[data-theme="christmas"] .streamer-wos-board-container {
+  background: var(--xm-panel);
+  border: 2px solid var(--xm-red);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(196, 30, 58, 0.45);
+}
+
+/* --- Chat: evergreen panel ----------------------------------------------- */
+[data-theme="christmas"] .player-twitch-chat-frame,
+[data-theme="christmas"] .streamer-twitch-chat-frame {
+  background: var(--xm-night-deep);
+  border: 2px solid var(--xm-green);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(29, 122, 67, 0.45);
+}
+
+/* --- Settings button: gold ornament -------------------------------------- */
+[data-theme="christmas"] .settings-button {
+  background: var(--xm-gold);
+  border: none;
+  border-radius: 5px;
+  color: var(--xm-ink-dark);
+  box-shadow: 0 0 8px rgba(243, 199, 74, 0.5);
+}
+
+[data-theme="christmas"] .settings-button:hover {
+  background: var(--xm-snow);
+  border: none;
+  color: var(--xm-ink-dark);
+}
+
+/* --- HUD: LEVEL block + record badges ------------------------------------ */
+[data-theme="christmas"] .player-channel-data-container .level-current,
+[data-theme="christmas"] .streamer-channel-data-container .level-current {
+  background: var(--xm-panel);
+  border: 2px solid var(--xm-gold);
+  border-radius: 6px;
+  box-shadow: 0 0 8px rgba(243, 199, 74, 0.35);
+}
+
+[data-theme="christmas"] .player-channel-data-container .level-title,
+[data-theme="christmas"] .streamer-channel-data-container .level-title {
+  font-family: var(--font-festive);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--xm-gold);
+}
+
+[data-theme="christmas"] .player-channel-data-container .level-value,
+[data-theme="christmas"] .streamer-channel-data-container .level-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--xm-snow);
+  text-shadow: 0 0 6px rgba(243, 199, 74, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="christmas"] .player-channel-data-container .level-record,
+[data-theme="christmas"] .streamer-channel-data-container .level-record {
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Trophy / personal best — holly red. Snow ink keeps contrast (5.5:1). */
+[data-theme="christmas"] .player-channel-data-container .level-record:nth-child(1),
+[data-theme="christmas"] .streamer-channel-data-container .level-record:nth-child(1) {
+  background: var(--xm-red);
+  color: var(--xm-snow);
+}
+
+/* Daily best — gold */
+[data-theme="christmas"] .player-channel-data-container .level-record:nth-child(2),
+[data-theme="christmas"] .streamer-channel-data-container .level-record:nth-child(2) {
+  background: var(--xm-gold);
+  color: var(--xm-ink-dark);
+}
+
+/* Daily clears — evergreen. Snow ink keeps contrast (5.0:1). */
+[data-theme="christmas"] .player-channel-data-container .level-record:nth-child(3),
+[data-theme="christmas"] .streamer-channel-data-container .level-record:nth-child(3) {
+  background: var(--xm-green);
+  color: var(--xm-snow);
+}
+
+[data-theme="christmas"] .player-channel-data-container .level-record .icon,
+[data-theme="christmas"] .player-channel-data-container .level-record-value,
+[data-theme="christmas"] .streamer-channel-data-container .level-record .icon,
+[data-theme="christmas"] .streamer-channel-data-container .level-record-value {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Word log: gold-trimmed panel with a tree on the header -------------- */
+[data-theme="christmas"] .correct-words-log {
+  background: var(--xm-panel);
+  border: 2px solid var(--xm-gold);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(243, 199, 74, 0.3);
+}
+
+[data-theme="christmas"] .correct-words-header {
+  font-family: var(--font-festive);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--xm-red-bright);
+}
+
+/* Decorative: the empty alternative text keeps screen readers from reading
+   "Christmas tree" before the heading. The first declaration is the fallback
+   for browsers without the `content: … / alt` syntax. */
+[data-theme="christmas"] .correct-words-header::before {
+  content: "\1F384\00A0"; /* 🎄 + non-breaking space */
+  content: "\1F384\00A0" / "";
+}
+
+[data-theme="christmas"] .correct-words-header .made-by-component {
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  color: var(--xm-green-bright);
+}
+
+/* Length badge — small gold square */
+[data-theme="christmas"] .player-bottom-container .word-group,
+[data-theme="christmas"] .streamer-bottom-container .word-group {
+  border-bottom-color: rgba(243, 199, 74, 0.22);
+}
+
+[data-theme="christmas"] .player-bottom-container .word-group__title,
+[data-theme="christmas"] .streamer-bottom-container .word-group__title {
+  background: var(--xm-gold);
+  color: var(--xm-ink-dark);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  padding: 0.15em 0.35em;
+}
+
+/* Found word — evergreen chip */
+[data-theme="christmas"] .player-bottom-container .correct-word,
+[data-theme="christmas"] .streamer-bottom-container .correct-word {
+  background: var(--xm-panel-raised);
+  color: var(--xm-snow);
+  border-color: transparent;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Missed word — holly-red chip */
+[data-theme="christmas"] .player-bottom-container .correct-word.missing-word,
+[data-theme="christmas"] .streamer-bottom-container .correct-word.missing-word {
+  background: var(--xm-red);
+  border-color: transparent;
+  color: var(--xm-snow);
+}
+
+/* Empty slot — a faint frosty outline, a present still to unwrap (#211). */
+[data-theme="christmas"] .player-bottom-container .correct-word.unguessed-word,
+[data-theme="christmas"] .streamer-bottom-container .correct-word.unguessed-word {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(159, 211, 239, 0.35);
+  opacity: 0.8;
+}
+
+/* --- Letters panel: icy blue --------------------------------------------- */
+[data-theme="christmas"] .level-data-container {
+  background: var(--xm-panel);
+  border: 2px solid var(--xm-ice);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(159, 211, 239, 0.3);
+}
+
+[data-theme="christmas"] .level-data-container .letters-label,
+[data-theme="christmas"] .level-data-container .hidden-letter-label,
+[data-theme="christmas"] .level-data-container .fake-letter-label {
+  font-family: var(--font-festive);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--xm-snow-dim);
+}
+
+[data-theme="christmas"] .level-data-container .letters {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--xm-snow);
+  letter-spacing: 2px;
+}
+
+[data-theme="christmas"] .level-data-container .hidden-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--xm-gold);
+  letter-spacing: 2px;
+}
+
+[data-theme="christmas"] .level-data-container .fake-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--xm-red-bright);
+  letter-spacing: 2px;
+}
+
+/* --- Decorations: holly in the top corners and a string of lights ---------
+   Drawn with pseudo-elements and inline SVG so no markup or script changes.
+   Fixed to the viewport, above the panels, and ignoring the pointer, so they
+   never block the board, chat or settings button. The lights tile along the
+   top edge; the holly sprigs sit over their two ends. */
+[data-theme="christmas"] .player-wos-main-grid::before,
+[data-theme="christmas"] .streamer-wos-main-grid::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E %3Cg%3E%3Cg transform='scale%281.3%29'%3E %3Cg transform='translate%2830 30%29 rotate%28-10%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%231d7a43' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2880%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%2324914f' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2835%29 scale%280.9%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%23176538' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Ccircle cx='30' cy='30' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='41' cy='27' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='39' cy='25' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='33' cy='41' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='31' cy='39' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E %3Cg transform='translate%28110 0%29 scale%28-1 1%29'%3E%3Cg transform='scale%281.3%29'%3E %3Cg transform='translate%2830 30%29 rotate%28-10%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%231d7a43' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2880%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%2324914f' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2835%29 scale%280.9%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%23176538' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Ccircle cx='30' cy='30' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='41' cy='27' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='39' cy='25' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='33' cy='41' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='31' cy='39' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E %3Cpath d='M0 6Q30 22 60 6Q90 22 120 6' fill='none' stroke='%230f3a24' stroke-width='2'/%3E %3Crect x='12' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='15' cy='23' rx='4.6' ry='7' fill='%23ff4d5e'/%3E %3Cellipse cx='13.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3Crect x='42' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='45' cy='23' rx='4.6' ry='7' fill='%23ffd24a'/%3E %3Cellipse cx='43.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3Crect x='72' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='75' cy='23' rx='4.6' ry='7' fill='%234fd27a'/%3E %3Cellipse cx='73.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3Crect x='102' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='105' cy='23' rx='4.6' ry='7' fill='%235cb8ff'/%3E %3Cellipse cx='103.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3C/svg%3E");
+  background-position: top left, top right, top left;
+  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-size:
+    var(--xm-holly-size) var(--xm-holly-size),
+    var(--xm-holly-size) var(--xm-holly-size),
+    var(--xm-light-tile) calc(var(--xm-light-tile) * 44 / 120);
+}
+
+/* Twinkle: two glow layers over the same tile, one over the red and green
+   bulbs and one over the gold and blue, fading in and out half a cycle
+   apart. The bulbs underneath stay lit, so the string never goes dark. */
+[data-theme="christmas"] .player-wos-main-grid::after,
+[data-theme="christmas"] .streamer-wos-main-grid::after,
+html[data-theme="christmas"]::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: calc(var(--xm-light-tile) * 44 / 120);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E %3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ff4d5e' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ff4d5e' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ff4d5e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ffd24a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ffd24a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ffd24a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%234fd27a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%234fd27a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%234fd27a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='0' stop-color='%235cb8ff' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%235cb8ff' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%235cb8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Ccircle cx='15' cy='23' r='14' fill='url%28%23g0%29'/%3E%3Ccircle cx='75' cy='23' r='14' fill='url%28%23g2%29'/%3E %3C/svg%3E") top left / var(--xm-light-tile) 100% repeat-x;
+  opacity: 0.85;
+}
+
+html[data-theme="christmas"]::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E %3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ff4d5e' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ff4d5e' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ff4d5e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ffd24a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ffd24a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ffd24a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%234fd27a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%234fd27a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%234fd27a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='0' stop-color='%235cb8ff' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%235cb8ff' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%235cb8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Ccircle cx='45' cy='23' r='14' fill='url%28%23g1%29'/%3E%3Ccircle cx='105' cy='23' r='14' fill='url%28%23g3%29'/%3E %3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="christmas"] .player-wos-main-grid::after,
+  [data-theme="christmas"] .streamer-wos-main-grid::after,
+  html[data-theme="christmas"]::after {
+    animation: xm-twinkle 2.4s ease-in-out infinite alternate;
+  }
+
+  html[data-theme="christmas"]::after {
+    animation-delay: -2.4s;
+  }
+}
+
+@keyframes xm-twinkle {
+  from { opacity: 0.15; }
+  to { opacity: 1; }
+}
+
+/* Falling snow. Each layer is a tile of flakes repeated over a sheet one tile
+   larger than the screen; sliding the sheet by exactly one tile and starting
+   again loops without a seam. The tiles are tall and narrow, so the drift is
+   a gentle slant rather than a diagonal. Moving it with `transform` keeps the
+   animation on the compositor. The two layers use different tiles and speeds
+   so the fall looks random. Under reduced motion there is no snow at all:
+   frozen flakes would just look like specks on the panels. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="christmas"] body::before,
+  [data-theme="christmas"] body::after {
+    content: "";
+    position: fixed;
+    top: -1260px;
+    left: -420px;
+    z-index: 6;
+    width: calc(100vw + 420px);
+    height: calc(100vh + 1260px);
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 1260'%3E %3Ccircle cx='0' cy='1160' r='2.6' fill='%23ffffff' fill-opacity='0.79'/%3E%3Ccircle cx='306' cy='671' r='2.7' fill='%23ffffff' fill-opacity='0.9'/%3E%3Ccircle cx='317' cy='684' r='3.2' fill='%23ffffff' fill-opacity='0.88'/%3E%3Ccircle cx='343' cy='305' r='2.7' fill='%23ffffff' fill-opacity='0.89'/%3E%3Ccircle cx='293' cy='68' r='3.2' fill='%23ffffff' fill-opacity='0.84'/%3E%3Ccircle cx='387' cy='1017' r='2.4' fill='%23ffffff' fill-opacity='0.85'/%3E%3Ccircle cx='388' cy='868' r='3.1' fill='%23ffffff' fill-opacity='0.87'/%3E%3Ccircle cx='383' cy='1145' r='2.7' fill='%23ffffff' fill-opacity='0.82'/%3E%3Ccircle cx='352' cy='419' r='2.4' fill='%23ffffff' fill-opacity='0.81'/%3E%3Ccircle cx='180' cy='372' r='3.5' fill='%23ffffff' fill-opacity='0.86'/%3E%3Ccircle cx='306' cy='1106' r='2.3' fill='%23ffffff' fill-opacity='0.8'/%3E%3Ccircle cx='235' cy='641' r='2.8' fill='%23ffffff' fill-opacity='0.79'/%3E%3Ccircle cx='382' cy='69' r='2.7' fill='%23ffffff' fill-opacity='0.82'/%3E%3Ccircle cx='279' cy='1165' r='2.9' fill='%23ffffff' fill-opacity='0.78'/%3E%3Ccircle cx='170' cy='357' r='2.7' fill='%23ffffff' fill-opacity='0.83'/%3E%3Ccircle cx='140' cy='670' r='3.1' fill='%23ffffff' fill-opacity='0.8'/%3E %3Cg transform='translate%2890 300%29 scale%281%29' stroke='%23ffffff' stroke-opacity='0.9' stroke-width='1.6' stroke-linecap='round' fill='none'%3E %3Cpath d='M0 -8V8M-6.9 -4L6.9 4M-6.9 4L6.9 -4M0 -8l-2 -2M0 -8l2 -2M0 8l-2 2M0 8l2 2'/%3E%3C/g%3E%3Cg transform='translate%28320 760%29 scale%280.85%29' stroke='%23ffffff' stroke-opacity='0.85' stroke-width='1.6' stroke-linecap='round' fill='none'%3E %3Cpath d='M0 -8V8M-6.9 -4L6.9 4M-6.9 4L6.9 -4M0 -8l-2 -2M0 -8l2 -2M0 8l-2 2M0 8l2 2'/%3E%3C/g%3E%3Cg transform='translate%28200 1120%29 scale%281.1%29' stroke='%23ffffff' stroke-opacity='0.9' stroke-width='1.6' stroke-linecap='round' fill='none'%3E %3Cpath d='M0 -8V8M-6.9 -4L6.9 4M-6.9 4L6.9 -4M0 -8l-2 -2M0 -8l2 -2M0 8l-2 2M0 8l2 2'/%3E%3C/g%3E %3C/svg%3E") 0 0 / 420px 1260px repeat;
+    opacity: 0.8;
+    will-change: transform;
+    animation: xm-snow-fall-near 42s linear infinite;
+  }
+
+  [data-theme="christmas"] body::after {
+    top: -1400px;
+    left: -560px;
+    width: calc(100vw + 560px);
+    height: calc(100vh + 1400px);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 1400'%3E %3Ccircle cx='508' cy='641' r='1.9' fill='%23ffffff' fill-opacity='0.69'/%3E%3Ccircle cx='355' cy='723' r='1.5' fill='%23ffffff' fill-opacity='0.71'/%3E%3Ccircle cx='526' cy='555' r='1.7' fill='%23ffffff' fill-opacity='0.58'/%3E%3Ccircle cx='329' cy='491' r='1.3' fill='%23ffffff' fill-opacity='0.62'/%3E%3Ccircle cx='445' cy='1229' r='1.1' fill='%23ffffff' fill-opacity='0.75'/%3E%3Ccircle cx='44' cy='570' r='1.2' fill='%23ffffff' fill-opacity='0.52'/%3E%3Ccircle cx='558' cy='308' r='1.6' fill='%23ffffff' fill-opacity='0.54'/%3E%3Ccircle cx='256' cy='830' r='1.1' fill='%23ffffff' fill-opacity='0.78'/%3E%3Ccircle cx='495' cy='1247' r='1.9' fill='%23ffffff' fill-opacity='0.77'/%3E%3Ccircle cx='426' cy='386' r='1' fill='%23ffffff' fill-opacity='0.57'/%3E%3Ccircle cx='43' cy='2' r='1.6' fill='%23ffffff' fill-opacity='0.57'/%3E%3Ccircle cx='415' cy='685' r='1.7' fill='%23ffffff' fill-opacity='0.57'/%3E%3Ccircle cx='494' cy='329' r='1.4' fill='%23ffffff' fill-opacity='0.77'/%3E%3Ccircle cx='66' cy='685' r='1' fill='%23ffffff' fill-opacity='0.77'/%3E%3Ccircle cx='357' cy='1291' r='1' fill='%23ffffff' fill-opacity='0.77'/%3E%3Ccircle cx='105' cy='1356' r='1.6' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='149' cy='312' r='1.2' fill='%23ffffff' fill-opacity='0.67'/%3E%3Ccircle cx='29' cy='1077' r='1.7' fill='%23ffffff' fill-opacity='0.71'/%3E%3Ccircle cx='279' cy='46' r='1.1' fill='%23ffffff' fill-opacity='0.78'/%3E%3Ccircle cx='73' cy='963' r='1.9' fill='%23ffffff' fill-opacity='0.51'/%3E%3Ccircle cx='495' cy='1206' r='2' fill='%23ffffff' fill-opacity='0.79'/%3E%3Ccircle cx='428' cy='587' r='1.2' fill='%23ffffff' fill-opacity='0.72'/%3E%3Ccircle cx='494' cy='558' r='1.2' fill='%23ffffff' fill-opacity='0.62'/%3E%3Ccircle cx='497' cy='782' r='1.4' fill='%23ffffff' fill-opacity='0.69'/%3E%3Ccircle cx='412' cy='469' r='1.7' fill='%23ffffff' fill-opacity='0.63'/%3E%3Ccircle cx='111' cy='436' r='2' fill='%23ffffff' fill-opacity='0.8'/%3E %3C/svg%3E") 0 0 / 560px 1400px repeat;
+    opacity: 0.6;
+    animation-name: xm-snow-fall-far;
+    animation-duration: 75s;
+  }
+}
+
+@keyframes xm-snow-fall-near {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(420px, 1260px, 0); }
+}
+
+@keyframes xm-snow-fall-far {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(560px, 1400px, 0); }
+}
+
+/* --- The WoS board itself -------------------------------------------------
+   The board is a cross-origin iframe (wos.gg), so nothing inside it can be
+   restyled from here. As with the other seasonal themes, it is tinted from
+   outside: the frame's pixels are cooled a touch, and a soft frost vignette
+   sits over its edges. The overlay ignores the pointer so the board works as
+   before. */
+[data-theme="christmas"] .player-wos-board-container iframe,
+[data-theme="christmas"] .streamer-wos-board-container iframe {
+  filter: brightness(0.95) saturate(0.95);
+}
+
+[data-theme="christmas"] .player-wos-board-container::after,
+[data-theme="christmas"] .streamer-wos-board-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 58%, rgba(220, 240, 255, 0.14) 85%, rgba(159, 211, 239, 0.34) 100%);
+}

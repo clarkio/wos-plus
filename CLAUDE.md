@@ -142,7 +142,7 @@ Prefer a failing build over a paragraph of good advice.
 
 ## 4. Known state (keep current)
 
-- Test suite: **836 passing** Vitest tests across 25 files, plus **3
+- Test suite: **841 passing** Vitest tests across 25 files, plus **3
   `it.todo`**. Every remaining todo is a **known gap with a tracking issue or a
   stated coverage limitation** — none is simply an unwritten test, and none may
   be deleted to tidy the count. The decisions behind them are tabulated in
@@ -387,7 +387,8 @@ runtime.
   round-tripping values into URL params; and the theme picker applying a
   theme that the first-paint script restores after a reload, plus the
   Thanksgiving theme's pseudo-element decorations (leaves dropped under reduced
-  motion, turkey present). WoS WebSocket and Twitch chat
+  motion, turkey present) and the Christmas theme's (snow dropped and lights
+  held still under reduced motion, lights present). WoS WebSocket and Twitch chat
   connections are explicitly **out of scope** — that protocol handling is
   already covered deterministically by the fixture-driven worker tests
   (`tests/unit/wos-worker.test.ts`, `tests/unit/twitch-chat-worker.test.ts`).
