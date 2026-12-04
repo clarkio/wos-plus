@@ -471,8 +471,9 @@ word from what that player typed in chat.
 
 - **Given** the view is showing the Christmas theme
 - **When** a level is passed, with any number of stars, cleared or not
-- **Then** Santa peeks up from the bottom-right corner, just above where the
-  snowman stands, says "Ho ho!" in a speech bubble, and ducks back down
+- **Then** Santa floats in on a cloud from the right side of the screen, stops
+  just above where the snowman stands in the bottom-right corner, says
+  "Ho ho!" in a speech bubble, and floats back out
 - **And**, if the sounds are switched on, a "ho ho" plays once, in place of the
   clear, near-miss or decent-effort sound that would otherwise play
 - **And** a level that ends the game still plays the end-of-game sound, and
@@ -481,7 +482,7 @@ word from what that player typed in chat.
   Santa appears whether or not the sounds are switched on: the sound obeys the
   sounds setting and background-tab rule like every other sound, the picture
   does not. When the visitor's system asks for reduced motion, Santa fades in
-  and out in place instead of rising.
+  and out in place instead of floating in.
 
 ### Scenario: the game ends
 

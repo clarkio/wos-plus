@@ -204,11 +204,11 @@ for (const view of ['player', 'streamer'] as const) {
 }
 
 /**
- * Santa peeks out over the snowman's corner when a level is passed: the
- * spectator marks `<html data-level-passed>` for a few seconds, and the
- * Christmas stylesheet animates Santa (the `.level-pass-flourish` element's
- * ::before) and his bubble (its ::after) while the mark is there. The element
- * clips them, so without the mark he waits out of sight.
+ * Santa floats in from the side when a level is passed: the spectator marks
+ * `<html data-level-passed>` for a few seconds, and the Christmas stylesheet
+ * animates Santa (the `.level-pass-flourish` element's ::before) and his
+ * bubble (its ::after) while the mark is there. Without the mark both are
+ * invisible and Santa waits off screen.
  */
 const santa = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
@@ -218,9 +218,9 @@ const santa = (page: import('@playwright/test').Page) =>
     const bubble = getComputedStyle(el, '::after');
     return {
       ariaHidden: el.getAttribute('aria-hidden'),
-      clipped: getComputedStyle(el).overflow,
       pointerEvents: getComputedStyle(el).pointerEvents,
       image: figure.backgroundImage.startsWith('url('),
+      figureOpacity: figure.opacity,
       animation: figure.animationName,
       bubble: bubble.content,
       bubbleAnimation: bubble.animationName,
@@ -237,16 +237,16 @@ for (const view of ['player', 'streamer'] as const) {
       }, view);
     });
 
-    test('stays hidden until a level is passed, then rises with a "Ho ho!"', async ({ page }) => {
+    test('stays hidden until a level is passed, then floats in with a "Ho ho!"', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
 
       expect(await santa(page)).toEqual({
         ariaHidden: 'true',
-        clipped: 'hidden',
         pointerEvents: 'none',
         image: true,
+        figureOpacity: '0',
         animation: 'none',
         bubble: '"Ho ho!"',
         bubbleAnimation: 'none',
@@ -257,11 +257,11 @@ for (const view of ['player', 'streamer'] as const) {
 
       await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
       const shown = await santa(page);
-      expect(shown?.animation).toBe('xm-santa-peek');
+      expect(shown?.animation).toBe('xm-santa-float');
       expect(shown?.bubbleAnimation).toBe('xm-santa-speak');
     });
 
-    test('fades in place instead of rising when reduced motion is requested', async ({ page }) => {
+    test('fades in place instead of floating in when reduced motion is requested', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
