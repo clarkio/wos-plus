@@ -101,6 +101,29 @@
   --tg-ink-dark: #1f0e04;
   --font-harvest: 'Rye', 'Fredoka', serif;
   --tg-turkey-size: clamp(80px, 13vmin, 140px);
+
+  /* ==========================================================================
+     "Christmas" palette — holly red, evergreen, gold, ice and snow on a deep
+     pine night. Used only under `data-theme="christmas"`
+     (wos-theme-christmas.css).
+     ========================================================================== */
+  --xm-night: #06100c;
+  --xm-night-deep: #020805;
+  --xm-panel: #0b1a14;
+  --xm-panel-raised: #173a2a;
+  --xm-red: #c41e3a;
+  --xm-red-bright: #ff6b7a;
+  --xm-green: #1d7a43;
+  --xm-green-bright: #5cc98a;
+  --xm-gold: #f3c74a;
+  --xm-ice: #9fd3ef;
+  --xm-snow: #f4f8fb;
+  --xm-snow-dim: #c3d4dd;
+  --xm-ink-dark: #06130d;
+  --font-festive: 'Mountains of Christmas', 'Fredoka', serif;
+  --xm-light-tile: clamp(72px, 8vmin, 110px);
+  --xm-holly-size: clamp(60px, 9vmin, 110px);
+  --xm-snowman-size: clamp(84px, 15vmin, 160px);
 }
 
 /* Base HTML Elements */

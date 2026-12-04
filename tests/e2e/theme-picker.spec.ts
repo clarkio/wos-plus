@@ -13,6 +13,7 @@ import { blockExternalNetwork } from './e2e-harness';
 const SEASONAL_THEMES = [
   ['halloween', 'Halloween'],
   ['thanksgiving', 'Thanksgiving'],
+  ['christmas', 'Christmas'],
 ] as const;
 
 for (const [path, defaultTheme] of [
@@ -28,7 +29,13 @@ for (const [path, defaultTheme] of [
       await expect(html).toHaveAttribute('data-theme', defaultTheme);
 
       const select = page.locator('#theme-select');
-      await expect(select.locator('option')).toHaveText(['Default', 'Sticker Pop', 'Halloween', 'Thanksgiving']);
+      await expect(select.locator('option')).toHaveText([
+        'Default',
+        'Sticker Pop',
+        'Halloween',
+        'Thanksgiving',
+        'Christmas',
+      ]);
 
       await select.selectOption(themeId);
       await expect(html).toHaveAttribute('data-theme', themeId);
@@ -111,6 +118,158 @@ for (const view of ['player', 'streamer'] as const) {
         turkeyImage: true,
         turkeyAnimation: 'none',
       });
+    });
+  });
+}
+
+/**
+ * The Christmas decorations are pseudo-elements too: a string of lights along
+ * the top with holly in the corners (on the grid's ::before), a glow layer
+ * that hops between alternate bulbs (the grid's ::after), two layers of
+ * falling snow (the body's ::before / ::after), and a snowman that slides in
+ * from the bottom right (the root's ::before) with a speech bubble (the
+ * root's ::after). Under reduced motion the snow is gone, the lights stay lit
+ * but still, and the snowman stands quietly in his corner without a bubble.
+ */
+const christmasDecorations = (page: import('@playwright/test').Page, view: string) =>
+  page.evaluate((v) => {
+    const grid = document.querySelector(`.${v}-wos-main-grid`);
+    const lights = grid ? getComputedStyle(grid, '::before') : null;
+    const twinkle = grid ? getComputedStyle(grid, '::after') : null;
+    const snowman = getComputedStyle(document.documentElement, '::before');
+    const bubble = getComputedStyle(document.documentElement, '::after');
+    return {
+      snowNear: getComputedStyle(document.body, '::before').content,
+      snowFar: getComputedStyle(document.body, '::after').content,
+      lightsImage: lights?.backgroundImage.startsWith('url(') ?? false,
+      lightsPointerEvents: lights?.pointerEvents,
+      twinkle: twinkle?.animationName,
+      snowmanContent: snowman.content,
+      snowmanImage: snowman.backgroundImage.startsWith('url('),
+      snowmanPointerEvents: snowman.pointerEvents,
+      snowmanAnimation: snowman.animationName,
+      bubbleAnimation: bubble.animationName,
+    };
+  }, view);
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} Christmas decorations`, () => {
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      await page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'christmas');
+      }, view);
+    });
+
+    test('shows falling snow, twinkling lights and the sliding snowman', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+      expect(await christmasDecorations(page, view)).toEqual({
+        snowNear: '""',
+        snowFar: '""',
+        lightsImage: true,
+        lightsPointerEvents: 'none',
+        twinkle: 'xm-twinkle',
+        snowmanContent: '""',
+        snowmanImage: true,
+        snowmanPointerEvents: 'none',
+        snowmanAnimation: 'xm-snowman-slide',
+        bubbleAnimation: 'xm-snowman-speak',
+      });
+    });
+
+    test('drops the snow and holds the lights and snowman still when reduced motion is requested', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+      expect(await christmasDecorations(page, view)).toEqual({
+        snowNear: 'none',
+        snowFar: 'none',
+        lightsImage: true,
+        lightsPointerEvents: 'none',
+        twinkle: 'none',
+        snowmanContent: '""',
+        snowmanImage: true,
+        snowmanPointerEvents: 'none',
+        snowmanAnimation: 'none',
+        bubbleAnimation: 'none',
+      });
+    });
+  });
+}
+
+/**
+ * Santa floats in from the side when a level is passed: the spectator marks
+ * `<html data-level-passed>` for a few seconds, and the Christmas stylesheet
+ * animates Santa (the `.level-pass-flourish` element's ::before) and his
+ * bubble (its ::after) while the mark is there. Without the mark both are
+ * invisible and Santa waits off screen.
+ */
+const santa = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('.level-pass-flourish');
+    if (!el) return null;
+    const figure = getComputedStyle(el, '::before');
+    const bubble = getComputedStyle(el, '::after');
+    return {
+      ariaHidden: el.getAttribute('aria-hidden'),
+      pointerEvents: getComputedStyle(el).pointerEvents,
+      image: figure.backgroundImage.startsWith('url('),
+      figureOpacity: figure.opacity,
+      animation: figure.animationName,
+      bubble: bubble.content,
+      bubbleAnimation: bubble.animationName,
+      bubbleOpacity: bubble.opacity,
+    };
+  });
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} Christmas Santa`, () => {
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      await page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'christmas');
+      }, view);
+    });
+
+    test('stays hidden until a level is passed, then floats in with a "Ho ho!"', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+
+      expect(await santa(page)).toEqual({
+        ariaHidden: 'true',
+        pointerEvents: 'none',
+        image: true,
+        figureOpacity: '0',
+        animation: 'none',
+        bubble: '"Ho ho!"',
+        bubbleAnimation: 'none',
+        // Out of sight at rest: the bubble used to poke up into view on
+        // /player while no level had been passed.
+        bubbleOpacity: '0',
+      });
+
+      await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
+      const shown = await santa(page);
+      expect(shown?.animation).toBe('xm-santa-float');
+      expect(shown?.bubbleAnimation).toBe('xm-santa-speak');
+    });
+
+    test('fades in place instead of floating in when reduced motion is requested', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+
+      await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
+      const shown = await santa(page);
+      expect(shown?.animation).toBe('xm-santa-fade');
+      expect(shown?.bubbleAnimation).toBe('xm-santa-fade');
     });
   });
 }

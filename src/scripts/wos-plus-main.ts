@@ -29,6 +29,10 @@ type ChatMessage = { message: string; timestamp: number; consumed: boolean };
 // underscore per letter while it waits to be found (issue #211).
 type WordLogEntry = { text: string; kind: 'found' | 'missed' | 'unguessed' };
 
+// How long `<html data-level-passed>` stays up after a passed level. Long
+// enough for a theme's flourish (the Christmas Santa's 4.3s peek) to finish.
+const LEVEL_PASSED_MARK_MS = 4500;
+
 type EventTypes = 'level_end' | 'level_clear' | 'one_star' | 'three_stars' | 'new_all_time_pb' | 'new_daily_pb' | 'new_daily_clear';
 
 export class GameSpectator {
@@ -106,6 +110,8 @@ export class GameSpectator {
   // progress for the first time, and only the former should rebuild the
   // found-words list from the re-reported slots (issue #169).
   private pendingWosReconnect: boolean = false;
+  // Clears `<html data-level-passed>` once a passed level's flourish is over.
+  private levelPassedTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     this.twitchChatLog = new Map();
@@ -358,6 +364,31 @@ export class GameSpectator {
     }
   }
 
+  /**
+   * Marks `<html data-level-passed>` for a few seconds after a passed level,
+   * so a theme can show a flourish for it (the Christmas theme's Santa,
+   * specs/game-flow.md). Unlike the sounds, it does not depend on the sounds
+   * setting. A pass while the mark is up keeps it for the full time again.
+   */
+  private markLevelPassed() {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const root = document.documentElement;
+    if (root.dataset.levelPassed) {
+      // Already showing from the last pass: take the mark down and force a
+      // style recalculation so the theme's animation starts over rather than
+      // carrying on from wherever it had reached.
+      delete root.dataset.levelPassed;
+      void root.offsetWidth;
+    }
+    root.dataset.levelPassed = 'true';
+    clearTimeout(this.levelPassedTimer);
+    this.levelPassedTimer = setTimeout(() => {
+      delete root.dataset.levelPassed;
+    }, LEVEL_PASSED_MARK_MS);
+  }
+
   private playSound(eventType: EventTypes) {
     this.playSoundFile(this.soundEventTypes.get(eventType) || '/assets/nothing.mp3');
   }
@@ -392,6 +423,9 @@ export class GameSpectator {
     levelTitleEl.classList.add('long');
     document.getElementById('level-value')!.innerText = `${this.currentLevel}`;
     this.fitHud();
+
+    // Before the board save below, so a theme's flourish isn't held up by it.
+    this.markLevelPassed();
 
     if (stars === 5 || this.currentLevelSlots.every(slot => slot.user)) {
       // Level completed successfully with all words found on the board (CLEAR)
