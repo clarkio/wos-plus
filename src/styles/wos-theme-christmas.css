@@ -499,8 +499,13 @@ html[data-theme="christmas"]::after {
   transform-origin: 50% 100%;
 }
 
+/* The bubble sits partway up the window, so at rest it is dropped by its own
+   height plus that offset (and hidden too, so no size or font can leave a
+   sliver of it showing above the window's bottom edge). */
 [data-theme="christmas"] .level-pass-flourish::after {
   content: "Ho ho!";
+  translate: 0 calc(100% + var(--xm-snowman-size) * 0.6);
+  opacity: 0;
   right: calc(var(--xm-snowman-size) * 0.9);
   bottom: calc(var(--xm-snowman-size) * 0.45);
   padding: 0.3em 0.6em;
@@ -550,9 +555,9 @@ html[data-theme="christmas"]::after {
 }
 
 @keyframes xm-santa-speak {
-  0%, 14% { translate: 0 calc(100% + 30px); }
-  18%, 74% { translate: 0 0; }
-  80%, 100% { translate: 0 calc(100% + 30px); }
+  0%, 14% { translate: 0 calc(100% + var(--xm-snowman-size) * 0.6); opacity: 1; }
+  18%, 74% { translate: 0 0; opacity: 1; }
+  80%, 100% { translate: 0 calc(100% + var(--xm-snowman-size) * 0.6); opacity: 1; }
 }
 
 @keyframes xm-santa-fade {
