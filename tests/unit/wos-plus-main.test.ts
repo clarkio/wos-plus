@@ -1509,6 +1509,45 @@ describe('GameSpectator class', () => {
       expect(santaShowing()).toBe(true);
     });
 
+    it('brings Santa out as the level passes, without waiting for the board to be saved', async () => {
+      const { saveBoard } = await import('@scripts/db-service');
+      vi.mocked(saveBoard).mockReturnValueOnce(new Promise(() => {}));
+      spectator.currentLevelBigWord = 'test';
+      spectator.currentLevelSlots = [
+        { letters: ['t', 'e', 's', 't'], word: 'test', user: 'viewer', hitMax: false, index: 0, length: 4 },
+      ];
+
+      void (spectator as any).handleLevelResults(5);
+      await Promise.resolve();
+
+      expect(saveBoard).toHaveBeenCalled();
+      expect(santaShowing()).toBe(true);
+    });
+
+    it('starts Santa over when a second level passes while he is still showing', async () => {
+      spectator.currentLevelSlots = unfilledSlot();
+      await (spectator as any).handleLevelResults(3);
+      vi.advanceTimersByTime(2000);
+
+      const changes: (string | null)[] = [];
+      const observer = new MutationObserver((records) => {
+        changes.push(...records.map((r) => r.oldValue));
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-level-passed'],
+        attributeOldValue: true,
+      });
+      await (spectator as any).handleLevelResults(3);
+      await vi.advanceTimersByTimeAsync(0);
+      observer.disconnect();
+
+      // Taken down, then put back up, so the theme's animation runs again
+      // from the start instead of carrying on from where it was.
+      expect(changes).toEqual(['true', null]);
+      expect(santaShowing()).toBe(true);
+    });
+
     it('does not bring Santa out when the game ends on a failed level', async () => {
       await (spectator as any).handleLevelEnd();
 
