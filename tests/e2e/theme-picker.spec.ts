@@ -124,24 +124,31 @@ for (const view of ['player', 'streamer'] as const) {
 
 /**
  * The Christmas decorations are pseudo-elements too: a string of lights along
- * the top with holly in the corners (on the grid's ::before), two glow layers
- * that make alternate bulbs twinkle (the grid's ::after and the root's
- * ::after), and two layers of falling snow (the body's ::before / ::after).
- * Under reduced motion the snow is gone and the lights stay lit but still.
+ * the top with holly in the corners (on the grid's ::before), a glow layer
+ * that hops between alternate bulbs (the grid's ::after), two layers of
+ * falling snow (the body's ::before / ::after), and a snowman that slides in
+ * from the bottom right (the root's ::before) with a speech bubble (the
+ * root's ::after). Under reduced motion the snow is gone, the lights stay lit
+ * but still, and the snowman stands quietly in his corner without a bubble.
  */
 const christmasDecorations = (page: import('@playwright/test').Page, view: string) =>
   page.evaluate((v) => {
     const grid = document.querySelector(`.${v}-wos-main-grid`);
     const lights = grid ? getComputedStyle(grid, '::before') : null;
-    const twinkleA = grid ? getComputedStyle(grid, '::after') : null;
-    const twinkleB = getComputedStyle(document.documentElement, '::after');
+    const twinkle = grid ? getComputedStyle(grid, '::after') : null;
+    const snowman = getComputedStyle(document.documentElement, '::before');
+    const bubble = getComputedStyle(document.documentElement, '::after');
     return {
       snowNear: getComputedStyle(document.body, '::before').content,
       snowFar: getComputedStyle(document.body, '::after').content,
       lightsImage: lights?.backgroundImage.startsWith('url(') ?? false,
       lightsPointerEvents: lights?.pointerEvents,
-      twinkleA: twinkleA?.animationName,
-      twinkleB: twinkleB.animationName,
+      twinkle: twinkle?.animationName,
+      snowmanContent: snowman.content,
+      snowmanImage: snowman.backgroundImage.startsWith('url('),
+      snowmanPointerEvents: snowman.pointerEvents,
+      snowmanAnimation: snowman.animationName,
+      bubbleAnimation: bubble.animationName,
     };
   }, view);
 
@@ -154,7 +161,7 @@ for (const view of ['player', 'streamer'] as const) {
       }, view);
     });
 
-    test('shows falling snow and twinkling lights', async ({ page }) => {
+    test('shows falling snow, twinkling lights and the sliding snowman', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
 
@@ -164,12 +171,16 @@ for (const view of ['player', 'streamer'] as const) {
         snowFar: '""',
         lightsImage: true,
         lightsPointerEvents: 'none',
-        twinkleA: 'xm-twinkle',
-        twinkleB: 'xm-twinkle',
+        twinkle: 'xm-twinkle',
+        snowmanContent: '""',
+        snowmanImage: true,
+        snowmanPointerEvents: 'none',
+        snowmanAnimation: 'xm-snowman-slide',
+        bubbleAnimation: 'xm-snowman-speak',
       });
     });
 
-    test('drops the snow and holds the lights still when reduced motion is requested', async ({
+    test('drops the snow and holds the lights and snowman still when reduced motion is requested', async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -181,8 +192,12 @@ for (const view of ['player', 'streamer'] as const) {
         snowFar: 'none',
         lightsImage: true,
         lightsPointerEvents: 'none',
-        twinkleA: 'none',
-        twinkleB: 'none',
+        twinkle: 'none',
+        snowmanContent: '""',
+        snowmanImage: true,
+        snowmanPointerEvents: 'none',
+        snowmanAnimation: 'none',
+        bubbleAnimation: 'none',
       });
     });
   });
