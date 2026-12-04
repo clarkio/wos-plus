@@ -224,6 +224,7 @@ const santa = (page: import('@playwright/test').Page) =>
       animation: figure.animationName,
       bubble: bubble.content,
       bubbleAnimation: bubble.animationName,
+      bubbleOpacity: bubble.opacity,
     };
   });
 
@@ -249,6 +250,9 @@ for (const view of ['player', 'streamer'] as const) {
         animation: 'none',
         bubble: '"Ho ho!"',
         bubbleAnimation: 'none',
+        // Out of sight at rest: the bubble used to poke up into view on
+        // /player while no level had been passed.
+        bubbleOpacity: '0',
       });
 
       await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
