@@ -123,6 +123,7 @@
   --font-festive: 'Mountains of Christmas', 'Fredoka', serif;
   --xm-light-tile: clamp(72px, 8vmin, 110px);
   --xm-holly-size: clamp(60px, 9vmin, 110px);
+  --xm-snowman-size: clamp(84px, 15vmin, 160px);
 }
 
 /* Base HTML Elements */

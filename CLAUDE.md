@@ -388,7 +388,7 @@ runtime.
   theme that the first-paint script restores after a reload, plus the
   Thanksgiving theme's pseudo-element decorations (leaves dropped under reduced
   motion, turkey present) and the Christmas theme's (snow dropped and lights
-  held still under reduced motion, lights present). WoS WebSocket and Twitch chat
+  and snowman held still under reduced motion, lights and snowman present). WoS WebSocket and Twitch chat
   connections are explicitly **out of scope** — that protocol handling is
   already covered deterministically by the fixture-driven worker tests
   (`tests/unit/wos-worker.test.ts`, `tests/unit/twitch-chat-worker.test.ts`).

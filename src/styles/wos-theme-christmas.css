@@ -3,8 +3,8 @@
    --------------------------------------------------------------------------
    Festive skin: a deep pine-night backdrop, holly-red, evergreen and gold
    borders, Mountains of Christmas headings, a tree on the word log, holly in
-   the top corners, a string of twinkling lights along the top edge and a
-   gentle snowfall across the screen.
+   the top-left corner, a string of twinkling lights along the top edge, a gentle
+   snowfall across the screen and a snowman who hops in from the bottom right.
 
    Applied when the document root carries `data-theme="christmas"`. Shared by
    both the player and streamer views. Like the other seasonal themes, only
@@ -18,9 +18,9 @@
 
    Motion follows web.dev / Chrome's motion guidance: only `transform` and
    `opacity` are animated (compositor-only, cheap in an OBS browser source);
-   the snow exists only under `prefers-reduced-motion: no-preference`, and the
-   lights stay lit but still otherwise. The twinkle is a slow fade, far below
-   three flashes a second.
+   the snow and every animation exist only under
+   `prefers-reduced-motion: no-preference`; otherwise there is no snow, the
+   lights stay lit but still and the snowman stands still in his corner.
    ========================================================================== */
 
 /* --- Grid backdrop: pine night with a faint warm glow ---------------------- */
@@ -240,11 +240,13 @@
   letter-spacing: 2px;
 }
 
-/* --- Decorations: holly in the top corners and a string of lights ---------
+/* --- Decorations: holly in the top-left corner and a string of lights -----
    Drawn with pseudo-elements and inline SVG so no markup or script changes.
    Fixed to the viewport, above the panels, and ignoring the pointer, so they
    never block the board, chat or settings button. The lights tile along the
-   top edge; the holly sprigs sit over their two ends. */
+   top edge; a holly sprig sits over their left end. There is none in the top
+   right: that corner holds the level and record badges, and a sprig there
+   hid the daily-clears badge. */
 [data-theme="christmas"] .player-wos-main-grid::before,
 [data-theme="christmas"] .streamer-wos-main-grid::before {
   content: "";
@@ -254,53 +256,44 @@
   pointer-events: none;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E %3Cg%3E%3Cg transform='scale%281.3%29'%3E %3Cg transform='translate%2830 30%29 rotate%28-10%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%231d7a43' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2880%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%2324914f' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2835%29 scale%280.9%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%23176538' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Ccircle cx='30' cy='30' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='41' cy='27' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='39' cy='25' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='33' cy='41' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='31' cy='39' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E %3Cg transform='translate%28110 0%29 scale%28-1 1%29'%3E%3Cg transform='scale%281.3%29'%3E %3Cg transform='translate%2830 30%29 rotate%28-10%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%231d7a43' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2880%29 scale%281.05%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%2324914f' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Cg transform='translate%2830 30%29 rotate%2835%29 scale%280.9%29'%3E %3Cpath d='M0 0Q5 -8 11 -5Q14 -13 22 -8Q27 -15 34 -8Q41 -11 48 0Q41 11 34 8Q27 15 22 8Q14 13 11 5Q5 8 0 0Z' fill='%23176538' stroke='%230a2616' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M2 0H44' stroke='%230a2616' stroke-opacity='0.55' stroke-width='1.2'/%3E %3C/g%3E %3Ccircle cx='30' cy='30' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='41' cy='27' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='39' cy='25' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='33' cy='41' r='6' fill='%23c41e3a' stroke='%237a0f22' stroke-width='1'/%3E%3Ccircle cx='31' cy='39' r='1.7' fill='%23ffffff' fill-opacity='0.7'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E %3Cpath d='M0 6Q30 22 60 6Q90 22 120 6' fill='none' stroke='%230f3a24' stroke-width='2'/%3E %3Crect x='12' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='15' cy='23' rx='4.6' ry='7' fill='%23ff4d5e'/%3E %3Cellipse cx='13.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3Crect x='42' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='45' cy='23' rx='4.6' ry='7' fill='%23ffd24a'/%3E %3Cellipse cx='43.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3Crect x='72' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='75' cy='23' rx='4.6' ry='7' fill='%234fd27a'/%3E %3Cellipse cx='73.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3Crect x='102' y='11' width='6' height='5' rx='1' fill='%235b6b62'/%3E %3Cellipse cx='105' cy='23' rx='4.6' ry='7' fill='%235cb8ff'/%3E %3Cellipse cx='103.4' cy='20' rx='1.3' ry='2.4' fill='%23ffffff' fill-opacity='0.55'/%3E %3C/svg%3E");
-  background-position: top left, top right, top left;
-  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-position: top left, top left;
+  background-repeat: no-repeat, repeat-x;
   background-size:
-    var(--xm-holly-size) var(--xm-holly-size),
     var(--xm-holly-size) var(--xm-holly-size),
     var(--xm-light-tile) calc(var(--xm-light-tile) * 44 / 120);
 }
 
-/* Twinkle: two glow layers over the same tile, one over the red and green
-   bulbs and one over the gold and blue, fading in and out half a cycle
-   apart. The bulbs underneath stay lit, so the string never goes dark. */
+/* Twinkle: one glow layer, lined up with the bulbs and lighting every other
+   one (red and green). It hops one bulb along and back, so the glow chases
+   between red/green and gold/blue. The layer starts one tile left of the
+   screen so the hop never uncovers its left edge. The bulbs underneath stay
+   lit, so the string never goes dark, and the hop moves with `transform`
+   only. Two hops every 2.4s, far below three flashes a second. */
 [data-theme="christmas"] .player-wos-main-grid::after,
-[data-theme="christmas"] .streamer-wos-main-grid::after,
-html[data-theme="christmas"]::after {
+[data-theme="christmas"] .streamer-wos-main-grid::after {
   content: "";
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  left: calc(-1 * var(--xm-light-tile));
   z-index: 5;
+  width: calc(100vw + var(--xm-light-tile));
   height: calc(var(--xm-light-tile) * 44 / 120);
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E %3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ff4d5e' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ff4d5e' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ff4d5e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ffd24a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ffd24a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ffd24a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%234fd27a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%234fd27a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%234fd27a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='0' stop-color='%235cb8ff' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%235cb8ff' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%235cb8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Ccircle cx='15' cy='23' r='14' fill='url%28%23g0%29'/%3E%3Ccircle cx='75' cy='23' r='14' fill='url%28%23g2%29'/%3E %3C/svg%3E") top left / var(--xm-light-tile) 100% repeat-x;
   opacity: 0.85;
 }
 
-html[data-theme="christmas"]::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E %3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ff4d5e' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ff4d5e' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ff4d5e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ffd24a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ffd24a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ffd24a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%234fd27a' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%234fd27a' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%234fd27a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='0' stop-color='%235cb8ff' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%235cb8ff' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%235cb8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E %3Ccircle cx='45' cy='23' r='14' fill='url%28%23g1%29'/%3E%3Ccircle cx='105' cy='23' r='14' fill='url%28%23g3%29'/%3E %3C/svg%3E");
-}
-
 @media (prefers-reduced-motion: no-preference) {
   [data-theme="christmas"] .player-wos-main-grid::after,
-  [data-theme="christmas"] .streamer-wos-main-grid::after,
-  html[data-theme="christmas"]::after {
-    animation: xm-twinkle 2.4s ease-in-out infinite alternate;
-  }
-
-  html[data-theme="christmas"]::after {
-    animation-delay: -2.4s;
+  [data-theme="christmas"] .streamer-wos-main-grid::after {
+    animation: xm-twinkle 2.4s steps(1, end) infinite;
   }
 }
 
 @keyframes xm-twinkle {
-  from { opacity: 0.15; }
-  to { opacity: 1; }
+  0% { transform: translateX(0); }
+  50% { transform: translateX(calc(var(--xm-light-tile) / 4)); }
 }
 
 /* Falling snow. Each layer is a tile of flakes repeated over a sheet one tile
@@ -347,6 +340,121 @@ html[data-theme="christmas"]::after {
 @keyframes xm-snow-fall-far {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(560px, 1400px, 0); }
+}
+
+/* --- A snowman that hops in from the bottom-right corner ------------------
+   The Christmas cousin of the Thanksgiving turkey, on the same 40s clock:
+   every 40 seconds he hops in from off screen, stops in the corner, wobbles
+   happily with a "Let it snow!" speech bubble, turns round and hops back out.
+   The snowman and the bubble are pseudo-elements on the root, sharing one
+   clock, so the bubble shows only while he is standing still. Both ignore
+   the pointer. Only `translate`, `rotate`, `scale` and `opacity` animate.
+   Size scales with the viewport so he stays small on a 1080p OBS source and
+   on a phone alike. */
+html[data-theme="christmas"]::before {
+  content: "";
+  position: fixed;
+  right: 12px;
+  bottom: 4px;
+  z-index: 7;
+  width: var(--xm-snowman-size);
+  height: calc(var(--xm-snowman-size) * 150 / 120);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150'%3E %3Cellipse cx='60' cy='145' rx='40' ry='5' fill='%239fd3ef' fill-opacity='0.35'/%3E %3Cpath d='M38 74L12 58M18 62L10 66M18 62L14 53' stroke='%236b4423' stroke-width='3' stroke-linecap='round' fill='none'/%3E %3Cpath d='M82 74L106 56M100 60L110 60M100 60L102 51' stroke='%236b4423' stroke-width='3' stroke-linecap='round' fill='none'/%3E %3Ccircle cx='60' cy='114' r='31' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='2'/%3E %3Cpath d='M72 89a31 31 0 0 1 0 50' fill='none' stroke='%23c3d4dd' stroke-width='5' stroke-opacity='0.6'/%3E %3Ccircle cx='60' cy='74' r='22' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='2'/%3E %3Ccircle cx='60' cy='70' r='2.6' fill='%231b1b1b'/%3E%3Ccircle cx='60' cy='81' r='2.6' fill='%231b1b1b'/%3E %3Ccircle cx='60' cy='104' r='3' fill='%231b1b1b'/%3E%3Ccircle cx='60' cy='118' r='3' fill='%231b1b1b'/%3E %3Ccircle cx='60' cy='38' r='17' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='2'/%3E %3Cpath d='M41 52Q60 60 79 52L79 58Q60 66 41 58Z' fill='%23c41e3a'/%3E %3Cpath d='M70 57L76 76L68 77L64 59Z' fill='%23a3172f'/%3E %3Cpath d='M70 76h7M69 72h7' stroke='%23f4f8fb' stroke-width='1.5'/%3E %3Ccircle cx='53' cy='34' r='2.4' fill='%231b1b1b'/%3E%3Ccircle cx='65' cy='34' r='2.4' fill='%231b1b1b'/%3E %3Cpath d='M56 40L38 43L56 44Z' fill='%23f08a24'/%3E %3Cpath d='M52 47Q57 50 63 47' fill='none' stroke='%231b1b1b' stroke-width='1.6' stroke-linecap='round'/%3E %3Crect x='40' y='22' width='40' height='4' rx='2' fill='%231b1b1b'/%3E %3Crect x='46' y='2' width='28' height='21' rx='2' fill='%231b1b1b'/%3E %3Crect x='46' y='16' width='28' height='4' fill='%23c41e3a'/%3E %3Cpath d='M70 15l3 -3 3 3 -3 3Z' fill='%231d7a43' transform='translate%28-2 3%29'/%3E %3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  transform-origin: 50% 100%;
+}
+
+html[data-theme="christmas"]::after {
+  content: "Let it snow!";
+  position: fixed;
+  right: calc(var(--xm-snowman-size) + 4px);
+  bottom: calc(var(--xm-snowman-size) * 0.95);
+  z-index: 7;
+  padding: 0.3em 0.6em;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-festive);
+  font-weight: 700;
+  font-size: clamp(13px, 2vmin, 19px);
+  color: var(--xm-ink-dark);
+  background: var(--xm-snow);
+  border: 2px solid var(--xm-red);
+  border-radius: 6px 6px 0 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transform-origin: 100% 100%;
+  opacity: 0;
+}
+
+/* The motion exists only when the visitor has not asked for less of it.
+   Otherwise he stands quietly in his corner and says nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="christmas"]::before {
+    translate: calc(100% + 40px) 0;
+    animation: xm-snowman-slide 40s linear infinite;
+  }
+
+  html[data-theme="christmas"]::after {
+    animation: xm-snowman-speak 40s linear infinite;
+  }
+}
+
+@keyframes xm-snowman-slide {
+  0% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: 1 1; }
+  8% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: 1 1; }
+  9.0% { translate: calc((calc(100% + 40px)) * 0.929) -6px; rotate: -3deg; scale: 1 1; }
+  10.0% { translate: calc((calc(100% + 40px)) * 0.857) 0; rotate: 3deg; scale: 1 1; }
+  11.0% { translate: calc((calc(100% + 40px)) * 0.786) -6px; rotate: -3deg; scale: 1 1; }
+  12.0% { translate: calc((calc(100% + 40px)) * 0.714) 0; rotate: 3deg; scale: 1 1; }
+  13.0% { translate: calc((calc(100% + 40px)) * 0.643) -6px; rotate: -3deg; scale: 1 1; }
+  14.0% { translate: calc((calc(100% + 40px)) * 0.571) 0; rotate: 3deg; scale: 1 1; }
+  15.0% { translate: calc((calc(100% + 40px)) * 0.500) -6px; rotate: -3deg; scale: 1 1; }
+  16.0% { translate: calc((calc(100% + 40px)) * 0.429) 0; rotate: 3deg; scale: 1 1; }
+  17.0% { translate: calc((calc(100% + 40px)) * 0.357) -6px; rotate: -3deg; scale: 1 1; }
+  18.0% { translate: calc((calc(100% + 40px)) * 0.286) 0; rotate: 3deg; scale: 1 1; }
+  19.0% { translate: calc((calc(100% + 40px)) * 0.214) -6px; rotate: -3deg; scale: 1 1; }
+  20.0% { translate: calc((calc(100% + 40px)) * 0.143) 0; rotate: 3deg; scale: 1 1; }
+  21.0% { translate: calc((calc(100% + 40px)) * 0.071) -6px; rotate: -3deg; scale: 1 1; }
+  22% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  24% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  25% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  26% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  27% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  28% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  29% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  30% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  31% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  32% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  33% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  34% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  35% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  36% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  37% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  38% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  40% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  42% { translate: 0 0; rotate: 0deg; scale: -1 1; }
+  43.0% { translate: calc((calc(100% + 40px)) * 0.071) -6px; rotate: -3deg; scale: -1 1; }
+  44.0% { translate: calc((calc(100% + 40px)) * 0.143) 0; rotate: 3deg; scale: -1 1; }
+  45.0% { translate: calc((calc(100% + 40px)) * 0.214) -6px; rotate: -3deg; scale: -1 1; }
+  46.0% { translate: calc((calc(100% + 40px)) * 0.286) 0; rotate: 3deg; scale: -1 1; }
+  47.0% { translate: calc((calc(100% + 40px)) * 0.357) -6px; rotate: -3deg; scale: -1 1; }
+  48.0% { translate: calc((calc(100% + 40px)) * 0.429) 0; rotate: 3deg; scale: -1 1; }
+  49.0% { translate: calc((calc(100% + 40px)) * 0.500) -6px; rotate: -3deg; scale: -1 1; }
+  50.0% { translate: calc((calc(100% + 40px)) * 0.571) 0; rotate: 3deg; scale: -1 1; }
+  51.0% { translate: calc((calc(100% + 40px)) * 0.643) -6px; rotate: -3deg; scale: -1 1; }
+  52.0% { translate: calc((calc(100% + 40px)) * 0.714) 0; rotate: 3deg; scale: -1 1; }
+  53.0% { translate: calc((calc(100% + 40px)) * 0.786) -6px; rotate: -3deg; scale: -1 1; }
+  54.0% { translate: calc((calc(100% + 40px)) * 0.857) 0; rotate: 3deg; scale: -1 1; }
+  55.0% { translate: calc((calc(100% + 40px)) * 0.929) -6px; rotate: -3deg; scale: -1 1; }
+  56% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: -1 1; }
+  100% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: -1 1; }
+}
+
+@keyframes xm-snowman-speak {
+  0%, 24% { opacity: 0; scale: 0.6; }
+  25.5% { opacity: 1; scale: 1.08; }
+  27%, 36% { opacity: 1; scale: 1; }
+  37.5%, 100% { opacity: 0; scale: 0.6; }
 }
 
 /* --- The WoS board itself -------------------------------------------------
