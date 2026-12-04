@@ -462,9 +462,26 @@ word from what that player typed in chat.
   near-miss or decent-effort sound that would otherwise play
 - **And** a level that ends the game still plays the end-of-game sound
 
-  This is the only sound that depends on the theme. Every other theme keeps the
-  sounds above, and the gobble obeys the same sounds setting and background-tab
+  Only the Thanksgiving and Christmas themes swap a passed level's sound (see
+  the next scenario for Christmas). Every other theme keeps the sounds above,
+  and the gobble obeys the same sounds setting and background-tab
   rule as every other sound.
+
+### Scenario: Santa says "ho ho" on a passed level in the Christmas theme
+
+- **Given** the view is showing the Christmas theme
+- **When** a level is passed, with any number of stars, cleared or not
+- **Then** Santa peeks up from the bottom-right corner, just above where the
+  snowman stands, says "Ho ho!" in a speech bubble, and ducks back down
+- **And**, if the sounds are switched on, a "ho ho" plays once, in place of the
+  clear, near-miss or decent-effort sound that would otherwise play
+- **And** a level that ends the game still plays the end-of-game sound, and
+  Santa does not appear
+
+  Santa appears whether or not the sounds are switched on: the sound obeys the
+  sounds setting and background-tab rule like every other sound, the picture
+  does not. When the visitor's system asks for reduced motion, Santa fades in
+  and out in place instead of rising.
 
 ### Scenario: the game ends
 

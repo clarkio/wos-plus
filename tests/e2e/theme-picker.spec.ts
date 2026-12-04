@@ -202,3 +202,60 @@ for (const view of ['player', 'streamer'] as const) {
     });
   });
 }
+
+/**
+ * Santa peeks out over the snowman's corner when a level is passed: the
+ * spectator marks `<html data-level-passed>` for a few seconds, and the
+ * Christmas stylesheet animates the `.level-pass-flourish` element while the
+ * mark is there. Without the mark he is not shown at all.
+ */
+const santa = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('.level-pass-flourish');
+    if (!el) return null;
+    const style = getComputedStyle(el);
+    return {
+      ariaHidden: el.getAttribute('aria-hidden'),
+      image: style.backgroundImage.startsWith('url('),
+      pointerEvents: style.pointerEvents,
+      animation: style.animationName,
+      bubble: getComputedStyle(el, '::after').content,
+    };
+  });
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} Christmas Santa`, () => {
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      await page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'christmas');
+      }, view);
+    });
+
+    test('stays hidden until a level is passed, then rises with a "Ho ho!"', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+
+      expect(await santa(page)).toEqual({
+        ariaHidden: 'true',
+        image: true,
+        pointerEvents: 'none',
+        animation: 'none',
+        bubble: '"Ho ho!"',
+      });
+
+      await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
+      expect((await santa(page))?.animation).toBe('xm-santa-peek');
+    });
+
+    test('fades in place instead of rising when reduced motion is requested', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+
+      await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
+      expect((await santa(page))?.animation).toBe('xm-santa-fade');
+    });
+  });
+}

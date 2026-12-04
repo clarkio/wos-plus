@@ -68,7 +68,11 @@ describe('levelPassSoundFor', () => {
     expect(levelPassSoundFor('thanksgiving')).toBe('/assets/gobble.wav');
   });
 
-  it.each(['default', 'sticker-pop', 'halloween', 'christmas'])('leaves %s on the usual sounds', (id) => {
+  it('gives the Christmas theme a "ho ho" for a passed level', () => {
+    expect(levelPassSoundFor('christmas')).toBe('/assets/ho-ho.wav');
+  });
+
+  it.each(['default', 'sticker-pop', 'halloween'])('leaves %s on the usual sounds', (id) => {
     expect(levelPassSoundFor(id)).toBeUndefined();
   });
 

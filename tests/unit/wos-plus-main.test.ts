@@ -1439,6 +1439,84 @@ describe('GameSpectator class', () => {
     });
   });
 
+  // specs/game-flow.md § "Santa says "ho ho" on a passed level in the Christmas theme"
+  describe('handleLevelResults with the Christmas theme', () => {
+    const HO_HO = '/assets/ho-ho.wav';
+    const unfilledSlot = () => [
+      { letters: ['t', 'e', 's', 't'], word: '', user: undefined, hitMax: false, index: 0, length: 4 },
+    ];
+    const santaShowing = () => document.documentElement.dataset.levelPassed === 'true';
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      spectator = new GameSpectator();
+      spectator.currentLevel = 10;
+      spectator.isSoundsEnabled = true;
+      document.documentElement.dataset.theme = 'christmas';
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      delete document.documentElement.dataset.theme;
+      delete document.documentElement.dataset.levelPassed;
+    });
+
+    const playedFiles = () =>
+      ((global as any).Audio as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
+
+    it('says "ho ho" instead of the clear sound when the level is cleared', async () => {
+      await (spectator as any).handleLevelResults(5);
+
+      expect(playedFiles()).toEqual([HO_HO]);
+    });
+
+    it.each([1, 2, 3, 4])('says "ho ho" once for a %i-star pass that is not a clear', async (stars) => {
+      spectator.currentLevelSlots = unfilledSlot();
+
+      await (spectator as any).handleLevelResults(stars);
+
+      expect(playedFiles()).toEqual([HO_HO]);
+    });
+
+    it('brings Santa out on a passed level, then sends him away', async () => {
+      spectator.currentLevelSlots = unfilledSlot();
+
+      await (spectator as any).handleLevelResults(3);
+      expect(santaShowing()).toBe(true);
+
+      vi.advanceTimersByTime(4500);
+      expect(santaShowing()).toBe(false);
+    });
+
+    it('brings Santa out even when sounds are switched off, silently', async () => {
+      spectator.isSoundsEnabled = false;
+      spectator.currentLevelSlots = unfilledSlot();
+
+      await (spectator as any).handleLevelResults(2);
+
+      expect((global as any).Audio).not.toHaveBeenCalled();
+      expect(santaShowing()).toBe(true);
+    });
+
+    it('keeps Santa out for the full time when a second level passes while he is showing', async () => {
+      spectator.currentLevelSlots = unfilledSlot();
+
+      await (spectator as any).handleLevelResults(3);
+      vi.advanceTimersByTime(4000);
+      await (spectator as any).handleLevelResults(3);
+      vi.advanceTimersByTime(4000);
+
+      expect(santaShowing()).toBe(true);
+    });
+
+    it('does not bring Santa out when the game ends on a failed level', async () => {
+      await (spectator as any).handleLevelEnd();
+
+      expect(playedFiles()).toEqual(['/assets/loser.wav']);
+      expect(santaShowing()).toBe(false);
+    });
+  });
+
   describe('handleLetterReveal', () => {
     beforeEach(() => {
       spectator = new GameSpectator();
