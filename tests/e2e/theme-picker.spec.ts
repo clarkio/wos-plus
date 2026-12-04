@@ -13,6 +13,7 @@ import { blockExternalNetwork } from './e2e-harness';
 const SEASONAL_THEMES = [
   ['halloween', 'Halloween'],
   ['thanksgiving', 'Thanksgiving'],
+  ['christmas', 'Christmas'],
 ] as const;
 
 for (const [path, defaultTheme] of [
@@ -28,7 +29,13 @@ for (const [path, defaultTheme] of [
       await expect(html).toHaveAttribute('data-theme', defaultTheme);
 
       const select = page.locator('#theme-select');
-      await expect(select.locator('option')).toHaveText(['Default', 'Sticker Pop', 'Halloween', 'Thanksgiving']);
+      await expect(select.locator('option')).toHaveText([
+        'Default',
+        'Sticker Pop',
+        'Halloween',
+        'Thanksgiving',
+        'Christmas',
+      ]);
 
       await select.selectOption(themeId);
       await expect(html).toHaveAttribute('data-theme', themeId);
@@ -110,6 +117,72 @@ for (const view of ['player', 'streamer'] as const) {
         turkeyContent: '""',
         turkeyImage: true,
         turkeyAnimation: 'none',
+      });
+    });
+  });
+}
+
+/**
+ * The Christmas decorations are pseudo-elements too: a string of lights along
+ * the top with holly in the corners (on the grid's ::before), two glow layers
+ * that make alternate bulbs twinkle (the grid's ::after and the root's
+ * ::after), and two layers of falling snow (the body's ::before / ::after).
+ * Under reduced motion the snow is gone and the lights stay lit but still.
+ */
+const christmasDecorations = (page: import('@playwright/test').Page, view: string) =>
+  page.evaluate((v) => {
+    const grid = document.querySelector(`.${v}-wos-main-grid`);
+    const lights = grid ? getComputedStyle(grid, '::before') : null;
+    const twinkleA = grid ? getComputedStyle(grid, '::after') : null;
+    const twinkleB = getComputedStyle(document.documentElement, '::after');
+    return {
+      snowNear: getComputedStyle(document.body, '::before').content,
+      snowFar: getComputedStyle(document.body, '::after').content,
+      lightsImage: lights?.backgroundImage.startsWith('url(') ?? false,
+      lightsPointerEvents: lights?.pointerEvents,
+      twinkleA: twinkleA?.animationName,
+      twinkleB: twinkleB.animationName,
+    };
+  }, view);
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} Christmas decorations`, () => {
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      await page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'christmas');
+      }, view);
+    });
+
+    test('shows falling snow and twinkling lights', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+      expect(await christmasDecorations(page, view)).toEqual({
+        snowNear: '""',
+        snowFar: '""',
+        lightsImage: true,
+        lightsPointerEvents: 'none',
+        twinkleA: 'xm-twinkle',
+        twinkleB: 'xm-twinkle',
+      });
+    });
+
+    test('drops the snow and holds the lights still when reduced motion is requested', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
+      expect(await christmasDecorations(page, view)).toEqual({
+        snowNear: 'none',
+        snowFar: 'none',
+        lightsImage: true,
+        lightsPointerEvents: 'none',
+        twinkleA: 'none',
+        twinkleB: 'none',
       });
     });
   });
