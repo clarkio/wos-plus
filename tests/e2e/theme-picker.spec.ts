@@ -206,20 +206,24 @@ for (const view of ['player', 'streamer'] as const) {
 /**
  * Santa peeks out over the snowman's corner when a level is passed: the
  * spectator marks `<html data-level-passed>` for a few seconds, and the
- * Christmas stylesheet animates the `.level-pass-flourish` element while the
- * mark is there. Without the mark he is not shown at all.
+ * Christmas stylesheet animates Santa (the `.level-pass-flourish` element's
+ * ::before) and his bubble (its ::after) while the mark is there. The element
+ * clips them, so without the mark he waits out of sight.
  */
 const santa = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
     const el = document.querySelector('.level-pass-flourish');
     if (!el) return null;
-    const style = getComputedStyle(el);
+    const figure = getComputedStyle(el, '::before');
+    const bubble = getComputedStyle(el, '::after');
     return {
       ariaHidden: el.getAttribute('aria-hidden'),
-      image: style.backgroundImage.startsWith('url('),
-      pointerEvents: style.pointerEvents,
-      animation: style.animationName,
-      bubble: getComputedStyle(el, '::after').content,
+      clipped: getComputedStyle(el).overflow,
+      pointerEvents: getComputedStyle(el).pointerEvents,
+      image: figure.backgroundImage.startsWith('url('),
+      animation: figure.animationName,
+      bubble: bubble.content,
+      bubbleAnimation: bubble.animationName,
     };
   });
 
@@ -239,14 +243,18 @@ for (const view of ['player', 'streamer'] as const) {
 
       expect(await santa(page)).toEqual({
         ariaHidden: 'true',
-        image: true,
+        clipped: 'hidden',
         pointerEvents: 'none',
+        image: true,
         animation: 'none',
         bubble: '"Ho ho!"',
+        bubbleAnimation: 'none',
       });
 
       await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
-      expect((await santa(page))?.animation).toBe('xm-santa-peek');
+      const shown = await santa(page);
+      expect(shown?.animation).toBe('xm-santa-peek');
+      expect(shown?.bubbleAnimation).toBe('xm-santa-speak');
     });
 
     test('fades in place instead of rising when reduced motion is requested', async ({ page }) => {
@@ -255,7 +263,9 @@ for (const view of ['player', 'streamer'] as const) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'christmas');
 
       await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
-      expect((await santa(page))?.animation).toBe('xm-santa-fade');
+      const shown = await santa(page);
+      expect(shown?.animation).toBe('xm-santa-fade');
+      expect(shown?.bubbleAnimation).toBe('xm-santa-fade');
     });
   });
 }
