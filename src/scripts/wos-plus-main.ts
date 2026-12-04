@@ -375,6 +375,13 @@ export class GameSpectator {
       return;
     }
     const root = document.documentElement;
+    if (root.dataset.levelPassed) {
+      // Already showing from the last pass: take the mark down and force a
+      // style recalculation so the theme's animation starts over rather than
+      // carrying on from wherever it had reached.
+      delete root.dataset.levelPassed;
+      void root.offsetWidth;
+    }
     root.dataset.levelPassed = 'true';
     clearTimeout(this.levelPassedTimer);
     this.levelPassedTimer = setTimeout(() => {
@@ -417,6 +424,9 @@ export class GameSpectator {
     document.getElementById('level-value')!.innerText = `${this.currentLevel}`;
     this.fitHud();
 
+    // Before the board save below, so a theme's flourish isn't held up by it.
+    this.markLevelPassed();
+
     if (stars === 5 || this.currentLevelSlots.every(slot => slot.user)) {
       // Level completed successfully with all words found on the board (CLEAR)
       // Capture board data
@@ -431,10 +441,8 @@ export class GameSpectator {
         await saveBoard(boardId, this.currentLevelSlots, this.currentChannel, this.currentLanguageCode);
       }
 
-      this.markLevelPassed();
       this.playLevelPassSound('level_clear');
     } else {
-      this.markLevelPassed();
       this.playLevelPassSound(
         stars === 1 ? 'one_star' : stars === 3 ? 'three_stars' : undefined,
       );
