@@ -389,7 +389,7 @@ runtime.
   Thanksgiving theme's pseudo-element decorations (leaves dropped under reduced
   motion, turkey present) and the Christmas theme's (snow dropped and lights
   and snowman held still under reduced motion, lights and snowman present;
-  Santa hidden until `data-level-passed`, then rising, or fading in place
+  Santa hidden until `data-level-passed`, then floating in, or fading in place
   under reduced motion). WoS WebSocket and Twitch chat
   connections are explicitly **out of scope** — that protocol handling is
   already covered deterministically by the fixture-driven worker tests

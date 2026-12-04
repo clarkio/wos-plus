@@ -5,7 +5,7 @@
    borders, Mountains of Christmas headings, a tree on the word log, holly in
    the top-left corner, a string of twinkling lights along the top edge, a gentle
    snowfall across the screen, a snowman who hops in from the bottom right,
-   and Santa, who peeks out over the snowman when a level is passed.
+   and Santa, who floats in over the snowman when a level is passed.
 
    Applied when the document root carries `data-theme="christmas"`. Shared by
    both the player and streamer views. Like the other seasonal themes, only
@@ -458,56 +458,48 @@ html[data-theme="christmas"]::after {
   37.5%, 100% { opacity: 0; scale: 0.6; }
 }
 
-/* --- Santa peeks out over the snowman when a level is passed -------------
+/* --- Santa floats in over the snowman when a level is passed --------------
    specs/game-flow.md: while the spectator marks <html data-level-passed>
-   (about 4.5s after each passed level) Santa rises from behind the snowman's
-   head in the bottom-right corner, waves, says "Ho ho!" and ducks back down.
-   The "ho ho" sound comes from the theme's levelPassSound
-   (src/data/themes.ts).
+   (about 4.5s after each passed level) Santa floats in on a cloud from off
+   the right edge of the screen, bobs just above where the snowman stands in
+   the bottom-right corner, says "Ho ho!" and floats back out. The "ho ho"
+   sound comes from the theme's levelPassSound (src/data/themes.ts).
 
    The .level-pass-flourish element (WosGameView.astro, aria-hidden, drawing
-   nothing under any other theme) is a window whose bottom edge sits at the
-   top of the snowman's hat when he stands in the corner. It clips what is
-   below that edge, so Santa (::before) and his bubble (::after) wait out of
-   sight inside it and rise into view. Under reduced motion they fade in and
-   out in place instead of rising. */
+   nothing under any other theme) marks where he hovers; Santa is its ::before
+   and his bubble its ::after. Without the mark both are invisible, and Santa
+   waits off screen to the right. Only `translate`, `rotate`, `scale` and
+   `opacity` animate. Under reduced motion they fade in and out in place
+   instead. */
 [data-theme="christmas"] .level-pass-flourish {
   position: fixed;
-  right: calc(12px + var(--xm-snowman-size) * 0.04);
-  bottom: calc(var(--xm-snowman-size) * 1.12);
-  z-index: 6;
+  right: calc(12px + var(--xm-snowman-size) * 0.02);
+  bottom: calc(var(--xm-snowman-size) * 1.14);
+  z-index: 7;
   width: calc(var(--xm-snowman-size) * 2.6);
-  height: calc(var(--xm-snowman-size) * 1.1);
-  overflow: hidden;
+  height: calc(var(--xm-snowman-size) * 0.95 * 146 / 124);
   pointer-events: none;
-}
-
-[data-theme="christmas"] .level-pass-flourish::before,
-[data-theme="christmas"] .level-pass-flourish::after {
-  position: absolute;
-  translate: 0 calc(100% + 30px);
 }
 
 [data-theme="christmas"] .level-pass-flourish::before {
   content: "";
+  position: absolute;
   right: 0;
   bottom: 0;
-  width: calc(var(--xm-snowman-size) * 0.92);
-  height: calc(var(--xm-snowman-size) * 0.92 * 132 / 124);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 0 124 132'%3E %3Cpath d='M22 200V128Q22 108 44 106H76Q98 108 98 128V200Z' fill='%23c41e3a'/%3E %3Cpath d='M54 106H66V200H54Z' fill='%23f4f8fb'/%3E %3Crect x='22' y='160' width='76' height='12' fill='%231b1b1b'/%3E %3Crect x='52' y='158' width='16' height='16' rx='2' fill='none' stroke='%23f3c74a' stroke-width='3'/%3E %3Cpath d='M32 122L12 84' stroke='%23c41e3a' stroke-width='16' stroke-linecap='round'/%3E %3Cellipse cx='13' cy='86' rx='10' ry='6' fill='%23f4f8fb' transform='rotate%28-60 13 86%29'/%3E %3Ccircle cx='9' cy='74' r='9' fill='%231d7a43'/%3E%3Cpath d='M3 70l-4 -6' stroke='%231d7a43' stroke-width='5' stroke-linecap='round'/%3E %3Ccircle cx='60' cy='70' r='22' fill='%23f6c7a8'/%3E %3Cpath d='M34 72Q30 120 60 126Q90 120 86 72Q76 90 60 88Q44 90 34 72Z' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='1.5'/%3E %3Cellipse cx='52' cy='83' rx='9' ry='4.5' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='1'/%3E %3Cellipse cx='68' cy='83' rx='9' ry='4.5' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='1'/%3E %3Ccircle cx='46' cy='75' r='4' fill='%23f08f8f' fill-opacity='0.7'/%3E%3Ccircle cx='74' cy='75' r='4' fill='%23f08f8f' fill-opacity='0.7'/%3E %3Cpath d='M48 66Q52 62 56 66M64 66Q68 62 72 66' fill='none' stroke='%233b2a20' stroke-width='2.2' stroke-linecap='round'/%3E %3Cpath d='M46 60Q52 56 57 59M63 59Q68 56 74 60' fill='none' stroke='%23f4f8fb' stroke-width='3' stroke-linecap='round'/%3E %3Ccircle cx='60' cy='76' r='4.5' fill='%23e98080'/%3E %3Cpath d='M36 54C38 24 62 8 86 18C100 24 104 38 101 48L91 48C89 38 82 32 74 34C79 41 84 48 84 54Z' fill='%23c41e3a'/%3E %3Crect x='32' y='48' width='58' height='12' rx='6' fill='%23f4f8fb'/%3E %3Ccircle cx='100' cy='50' r='7' fill='%23f4f8fb'/%3E %3C/svg%3E") center bottom / contain no-repeat;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
-  transform-origin: 50% 100%;
+  width: calc(var(--xm-snowman-size) * 0.95);
+  height: calc(var(--xm-snowman-size) * 0.95 * 146 / 124);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 0 124 146'%3E %3Cpath d='M22 200V128Q22 108 44 106H76Q98 108 98 128V200Z' fill='%23c41e3a'/%3E %3Cpath d='M54 106H66V200H54Z' fill='%23f4f8fb'/%3E %3Crect x='22' y='160' width='76' height='12' fill='%231b1b1b'/%3E %3Crect x='52' y='158' width='16' height='16' rx='2' fill='none' stroke='%23f3c74a' stroke-width='3'/%3E %3Cpath d='M32 122L12 84' stroke='%23c41e3a' stroke-width='16' stroke-linecap='round'/%3E %3Cellipse cx='13' cy='86' rx='10' ry='6' fill='%23f4f8fb' transform='rotate%28-60 13 86%29'/%3E %3Ccircle cx='9' cy='74' r='9' fill='%231d7a43'/%3E%3Cpath d='M3 70l-4 -6' stroke='%231d7a43' stroke-width='5' stroke-linecap='round'/%3E %3Ccircle cx='60' cy='70' r='22' fill='%23f6c7a8'/%3E %3Cpath d='M34 72Q30 120 60 126Q90 120 86 72Q76 90 60 88Q44 90 34 72Z' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='1.5'/%3E %3Cellipse cx='52' cy='83' rx='9' ry='4.5' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='1'/%3E %3Cellipse cx='68' cy='83' rx='9' ry='4.5' fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='1'/%3E %3Ccircle cx='46' cy='75' r='4' fill='%23f08f8f' fill-opacity='0.7'/%3E%3Ccircle cx='74' cy='75' r='4' fill='%23f08f8f' fill-opacity='0.7'/%3E %3Cpath d='M48 66Q52 62 56 66M64 66Q68 62 72 66' fill='none' stroke='%233b2a20' stroke-width='2.2' stroke-linecap='round'/%3E %3Cpath d='M46 60Q52 56 57 59M63 59Q68 56 74 60' fill='none' stroke='%23f4f8fb' stroke-width='3' stroke-linecap='round'/%3E %3Ccircle cx='60' cy='76' r='4.5' fill='%23e98080'/%3E %3Cpath d='M36 54C38 24 62 8 86 18C100 24 104 38 101 48L91 48C89 38 82 32 74 34C79 41 84 48 84 54Z' fill='%23c41e3a'/%3E %3Crect x='32' y='48' width='58' height='12' rx='6' fill='%23f4f8fb'/%3E %3Ccircle cx='100' cy='50' r='7' fill='%23f4f8fb'/%3E %3Cg fill='%23f4f8fb' stroke='%23c3d4dd' stroke-width='1.5'%3E %3Ccircle cx='26' cy='126' r='13'/%3E%3Ccircle cx='46' cy='118' r='16'/%3E%3Ccircle cx='70' cy='117' r='17'/%3E%3Ccircle cx='93' cy='125' r='13'/%3E %3Cellipse cx='60' cy='133' rx='50' ry='11'/%3E %3C/g%3E %3Cellipse cx='60' cy='131' rx='46' ry='8' fill='%23f4f8fb'/%3E %3C/svg%3E") center bottom / contain no-repeat;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+  transform-origin: 50% 80%;
+  translate: calc(100% + 60px) 0;
+  opacity: 0;
 }
 
-/* The bubble sits partway up the window, so at rest it is dropped by its own
-   height plus that offset (and hidden too, so no size or font can leave a
-   sliver of it showing above the window's bottom edge). */
 [data-theme="christmas"] .level-pass-flourish::after {
   content: "Ho ho!";
-  translate: 0 calc(100% + var(--xm-snowman-size) * 0.6);
-  opacity: 0;
+  position: absolute;
   right: calc(var(--xm-snowman-size) * 0.9);
-  bottom: calc(var(--xm-snowman-size) * 0.45);
+  bottom: calc(var(--xm-snowman-size) * 0.62);
   padding: 0.3em 0.6em;
   white-space: nowrap;
   font-family: var(--font-festive);
@@ -517,11 +509,14 @@ html[data-theme="christmas"]::after {
   background: var(--xm-red);
   border: 2px solid var(--xm-snow);
   border-radius: 6px 6px 0 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transform-origin: 100% 100%;
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-theme="christmas"][data-level-passed] .level-pass-flourish::before {
-    animation: xm-santa-peek 4.3s ease-out both;
+    animation: xm-santa-float 4.3s ease-in-out both;
   }
 
   html[data-theme="christmas"][data-level-passed] .level-pass-flourish::after {
@@ -530,10 +525,8 @@ html[data-theme="christmas"]::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="christmas"] .level-pass-flourish::before,
-  [data-theme="christmas"] .level-pass-flourish::after {
+  [data-theme="christmas"] .level-pass-flourish::before {
     translate: 0 0;
-    opacity: 0;
   }
 
   html[data-theme="christmas"][data-level-passed] .level-pass-flourish::before,
@@ -542,22 +535,25 @@ html[data-theme="christmas"]::after {
   }
 }
 
-@keyframes xm-santa-peek {
-  0% { translate: 0 calc(100% + 30px); rotate: 0deg; }
-  12% { translate: 0 -3%; rotate: 0deg; }
-  16% { translate: 0 0; rotate: -4deg; }
-  28% { translate: 0 0; rotate: 4deg; }
-  40% { translate: 0 0; rotate: -4deg; }
-  52% { translate: 0 0; rotate: 4deg; }
-  64% { translate: 0 0; rotate: -3deg; }
-  76% { translate: 0 0; rotate: 0deg; }
-  90%, 100% { translate: 0 calc(100% + 30px); rotate: 0deg; }
+/* In from the right, leaning into the glide; a few gentle bobs while he
+   hovers; then back out the way he came. */
+@keyframes xm-santa-float {
+  0% { translate: calc(100% + 60px) -8px; rotate: -8deg; opacity: 1; }
+  18% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  27% { translate: 0 -6px; rotate: 0deg; opacity: 1; }
+  36% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  45% { translate: 0 -6px; rotate: 0deg; opacity: 1; }
+  54% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  63% { translate: 0 -6px; rotate: 0deg; opacity: 1; }
+  70% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  88%, 100% { translate: calc(100% + 60px) -12px; rotate: 6deg; opacity: 1; }
 }
 
 @keyframes xm-santa-speak {
-  0%, 14% { translate: 0 calc(100% + var(--xm-snowman-size) * 0.6); opacity: 1; }
-  18%, 74% { translate: 0 0; opacity: 1; }
-  80%, 100% { translate: 0 calc(100% + var(--xm-snowman-size) * 0.6); opacity: 1; }
+  0%, 19% { opacity: 0; scale: 0.6; }
+  22% { opacity: 1; scale: 1.08; }
+  25%, 66% { opacity: 1; scale: 1; }
+  70%, 100% { opacity: 0; scale: 0.6; }
 }
 
 @keyframes xm-santa-fade {
