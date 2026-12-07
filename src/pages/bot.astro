@@ -1,6 +1,7 @@
 ---
 import WosBaseLayout from "../layouts/WosBaseLayout.astro";
 import Twitch from "../components/Icons/Twitch.astro";
+import { BOT_AUTH_URL } from "../scripts/bot-access";
 ---
 
 <WosBaseLayout
@@ -17,7 +18,7 @@ import Twitch from "../components/Icons/Twitch.astro";
         <a href="#features">Features</a>
         <a href="/bot/setup">Setup</a>
         <a href="/bot/commands">Commands</a>
-        <a href="#commands" class="sp-nav-launch">Add Bot</a>
+        <a href="/bot/access" class="sp-nav-launch">Get Access</a>
       </nav>
     </header>
 
@@ -39,17 +40,25 @@ import Twitch from "../components/Icons/Twitch.astro";
           sessions, looks up word definitions on demand, and keeps stats for
           your channel &mdash; so you can focus on playing.
         </p>
+        <div class="sp-beta-notice" data-beta-notice>
+          <strong>Invite-only beta.</strong> Your channel needs approval
+          before the bot can be added. Ask in the <code>#wos-plus</code>
+          channel of the WoS+ Discord first, or Twitch authorization will
+          say &ldquo;Bot Access Not Available&rdquo;.
+        </div>
         <div class="sp-hero-cta">
+          <a href="/bot/access" class="sp-btn sp-btn-cyan">
+            Request Beta Access →
+          </a>
           <a
-            href="https://wos-plus-bot.onrender.com/auth"
-            class="sp-btn sp-btn-cyan"
+            href={BOT_AUTH_URL}
+            class="sp-btn sp-btn-pink"
             target="_blank"
             rel="noopener"
           >
             <Twitch width={18} height={18} />
-            Add Bot to Your Channel
+            Already approved? Add Bot
           </a>
-          <a href="#commands" class="sp-btn sp-btn-pink">See Commands →</a>
         </div>
       </div>
     </section>
@@ -140,18 +149,26 @@ import Twitch from "../components/Icons/Twitch.astro";
 
     <!-- ===================== Steps ===================== -->
     <section id="steps" class="sp-steps">
-      <h2 class="sp-steps-title">Get started in three steps</h2>
+      <h2 class="sp-steps-title">Get started in four steps</h2>
       <div class="sp-steps-row">
         <div class="sp-step sp-step-1">
           <div class="sp-step-num">1</div>
+          <div class="sp-step-label">Request beta access</div>
+          <p class="sp-step-desc">
+            Join the WoS+ Discord and post in <code>#wos-plus</code>, tagging
+            <code>@clarkio</code>. <a href="/bot/access">Here&rsquo;s how</a>.
+          </p>
+        </div>
+        <div class="sp-step sp-step-4">
+          <div class="sp-step-num">2</div>
           <div class="sp-step-label">Authorize with Twitch</div>
           <p class="sp-step-desc">
-            Click "Add Bot to Your Channel" and log in with your Twitch
-            account to grant access.
+            Once you&rsquo;re approved, click &ldquo;Add Bot&rdquo; and log in
+            with your Twitch account to grant access.
           </p>
         </div>
         <div class="sp-step sp-step-2">
-          <div class="sp-step-num">2</div>
+          <div class="sp-step-num">3</div>
           <div class="sp-step-label">Mod the bot &amp; connect your game</div>
           <p class="sp-step-desc">
             In your chat, run <code>/mod WoSPlusBot</code>, then send your
@@ -159,7 +176,7 @@ import Twitch from "../components/Icons/Twitch.astro";
           </p>
         </div>
         <div class="sp-step sp-step-3">
-          <div class="sp-step-num">3</div>
+          <div class="sp-step-num">4</div>
           <div class="sp-step-label">Start streaming</div>
           <p class="sp-step-desc">
             Play Words on Stream as usual. The bot tracks sessions and
@@ -175,19 +192,25 @@ import Twitch from "../components/Icons/Twitch.astro";
     <!-- ===================== CTA ===================== -->
     <section class="sp-cta">
       <div class="sp-cta-content">
-        <h2 class="sp-cta-title">Ready to add WoS+ Bot to your channel?</h2>
+        <h2 class="sp-cta-title">Want WoS+ Bot in your channel?</h2>
         <p class="sp-cta-sub">
-          One-click authorization. No configuration needed. Just connect and
-          play.
+          It&rsquo;s an invite-only beta: ask for access in Discord, then
+          authorize once you&rsquo;re approved.
         </p>
-        <a
-          href="https://wos-plus-bot.onrender.com/auth"
-          class="sp-btn sp-btn-yellow"
-          target="_blank"
-          rel="noopener"
-        >
-          Add Bot Now →
-        </a>
+        <div class="sp-hero-cta">
+          <a href="/bot/access" class="sp-btn sp-btn-yellow">
+            Request Beta Access →
+          </a>
+          <a
+            href={BOT_AUTH_URL}
+            class="sp-btn sp-btn-cyan"
+            target="_blank"
+            rel="noopener"
+          >
+            <Twitch width={18} height={18} />
+            Already approved? Add Bot
+          </a>
+        </div>
       </div>
     </section>
 
@@ -358,12 +381,34 @@ import Twitch from "../components/Icons/Twitch.astro";
   }
 
   .sp-hero-sub {
-    margin: 26px 0 32px;
+    margin: 26px 0 22px;
     font-size: 19px;
     line-height: 1.5;
     color: var(--sp-ink-muted);
     max-width: 520px;
     font-weight: 500;
+  }
+
+  .sp-beta-notice {
+    margin: 0 0 26px;
+    padding: 14px 18px;
+    max-width: 560px;
+    border-radius: 14px;
+    border: 2px solid var(--sp-yellow);
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  .sp-beta-notice strong {
+    color: var(--sp-yellow);
+  }
+
+  .sp-beta-notice code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
   }
 
   .sp-hero-cta {
@@ -615,6 +660,7 @@ import Twitch from "../components/Icons/Twitch.astro";
   .sp-step-1 { box-shadow: 5px 5px 0 var(--sp-purple); }
   .sp-step-2 { box-shadow: 5px 5px 0 var(--sp-pink); }
   .sp-step-3 { box-shadow: 5px 5px 0 var(--sp-yellow); }
+  .sp-step-4 { box-shadow: 5px 5px 0 var(--sp-cyan); }
 
   .sp-step-num {
     width: 52px;
@@ -634,6 +680,12 @@ import Twitch from "../components/Icons/Twitch.astro";
   .sp-step-1 .sp-step-num { background: var(--sp-purple); }
   .sp-step-2 .sp-step-num { background: var(--sp-pink); }
   .sp-step-3 .sp-step-num { background: var(--sp-yellow-shadow); color: var(--sp-bg-deep); }
+  .sp-step-4 .sp-step-num { background: var(--sp-cyan); color: var(--sp-cyan-ink); }
+
+  .sp-step-desc a {
+    color: var(--sp-purple);
+    font-weight: 700;
+  }
 
   .sp-step-label {
     font-family: var(--font-display);

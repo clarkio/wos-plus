@@ -90,7 +90,24 @@ describe('initAccessRequest', () => {
 
   it('does nothing when the page has no request section', () => {
     document.body.innerHTML = '<p>nothing here</p>';
-    expect(() => initAccessRequest(document, '')).not.toThrow();
+    expect(() => { initAccessRequest(document, ''); }).not.toThrow();
+  });
+
+  it('does nothing when the request section is missing its message', () => {
+    document.body.innerHTML =
+      '<section data-access-request><input data-access-login /></section>';
+    initAccessRequest(document, '?user=somestreamer');
+    expect(loginInput().value).toBe('');
+  });
+
+  it('still copies when the page has no status line to announce in', async () => {
+    renderFixture();
+    document.querySelector('[data-access-copy-status]')!.remove();
+    initAccessRequest(document, '');
+    copyButton().click();
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledOnce();
+    });
   });
 
   it('pre-fills the username and message from the query string', () => {
@@ -134,7 +151,7 @@ describe('initAccessRequest', () => {
     renderFixture();
     initAccessRequest(document, '?user=somestreamer');
     copyButton().click();
-    await vi.waitFor(() => expect(status()).toBe('Copied! Paste it in #wos-plus.'));
+    await vi.waitFor(() => { expect(status()).toBe('Copied! Paste it in #wos-plus.'); });
     expect(writeText).toHaveBeenCalledWith(buildAccessRequestMessage('somestreamer'));
   });
 
@@ -144,7 +161,7 @@ describe('initAccessRequest', () => {
     initAccessRequest(document, '');
     copyButton().click();
     await vi.waitFor(() =>
-      expect(status()).toBe('Could not copy. Select the message and copy it yourself.'),
+      { expect(status()).toBe('Could not copy. Select the message and copy it yourself.'); },
     );
   });
 });
