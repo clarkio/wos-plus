@@ -31,6 +31,7 @@ The shape you need to know before touching code:
 | Dictionary / word matching | `src/scripts/wos-words.ts` | The crown jewels. Highest-risk module, lowest coverage. |
 | Twitch channel names | `src/scripts/twitch-channel.ts` | Canonical normalization and 1–50 character validation |
 | UI themes | `src/data/themes.ts` → `src/components/ThemeControl.astro`, `src/styles/wos-theme-*.css` | One list feeds the settings picker and the first-paint script in `WosBaseLayout.astro`. A new theme is an entry there plus a `wos-theme-<id>.css` imported by the player and streamer stylesheets. An entry may also set `levelPassSound`, which replaces the level-pass sounds while that theme is showing (Thanksgiving's gobble, Christmas's "ho ho"). For a passed-level picture, the spectator marks `<html data-level-passed>` for 4.5s, which a theme can use to animate the `.level-pass-flourish` element in `WosGameView.astro` (Christmas's Santa) |
+| Bot beta access | `src/pages/bot/access.astro` + `src/scripts/bot-access.ts` | How to ask for the invite-only beta (Discord `#wos-plus`, tag clarkio). The bot's "Bot Access Not Available" page links to `/bot/access?user=<login>`, so keep the URL and the `user` parameter stable |
 | Bot command reference | `src/data/bot-commands.ts` → `src/pages/bot/commands.astro` | Hand-copied from the wos-plus-bot handlers; the bot's `!help` links to `/bot/commands`, so keep it in step with bot command changes |
 | API routes | `src/pages/api/**` | Must `export const prerender = false`; env via `locals.runtime.env`; CORS via `src/lib/cors.ts` |
 | Shared helpers | `src/lib/**` | Board validation in `board-utils.ts`; API responses in `api-utils.ts`; Supabase clients in `supabase.ts`; CORS in `cors.ts` |
@@ -377,9 +378,12 @@ runtime.
   slower layer with its own CI job (`.github/workflows/e2e.yml`, job `e2e`),
   not bundled into `build`.
 - **Deliberately narrow, per the plan's "thin E2E" framing**: page loads for
-  `/`, `/player`, `/streamer`, `/bot`, `/bot/setup`, `/bot/commands` without
+  `/`, `/player`, `/streamer`, `/bot`, `/bot/setup`, `/bot/access`, `/bot/commands` without
   unexpected console errors; the post-authorization chatbot setup steps on
   `/bot/setup` (issue [#178](https://github.com/clarkio/wos-plus/issues/178));
+  `/bot` stating the invite-only beta before its authorization link, and
+  `/bot/access` pre-filling the Discord request message from `?user=` (the
+  bot's refusal page links there);
   `/bot/commands` rendering every entry in `src/data/bot-commands.ts` (the
   page the bot's `!help` reply links to); `/api/health`
   returning 200 through the real Workers runtime; the settings dialog opening
