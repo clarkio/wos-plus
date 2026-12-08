@@ -54,8 +54,14 @@ import Twitch from "../../components/Icons/Twitch.astro";
             </p>
             <p class="sp-setup-note">
               No reply? Give it a minute and try again &mdash; the bot joins
-              shortly after you authorize. If it still says nothing, re-run
-              <a href="/bot">Add Bot to Your Channel</a>.
+              shortly after you authorize. If it still says nothing, authorize
+              again from the <a href="/bot">bot page</a>.
+            </p>
+            <p class="sp-setup-note">
+              Did authorizing say <strong>&ldquo;Bot Access Not
+              Available&rdquo;</strong>? The bot is an invite-only beta and
+              your channel isn&rsquo;t approved yet:
+              <a href="/bot/access">request access</a> first.
             </p>
           </div>
         </li>
@@ -133,6 +139,8 @@ import Twitch from "../../components/Icons/Twitch.astro";
         <h2 class="sp-cta-title">Something not working?</h2>
         <p class="sp-cta-sub">
           Check the command list, or re-authorize the bot for your channel.
+          Not approved for the beta yet?
+          <a href="/bot/access" class="sp-cta-link">Request access</a>.
         </p>
         <div class="sp-cta-row">
           <a href="/bot/commands" class="sp-btn sp-btn-yellow">See Commands →</a>
@@ -468,6 +476,11 @@ import Twitch from "../../components/Icons/Twitch.astro";
     margin: 0 0 28px;
     font-size: 17px;
     color: #e3d4ff;
+  }
+
+  .sp-cta-link {
+    color: #fff;
+    font-weight: 700;
   }
 
   .sp-cta-row {

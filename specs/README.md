@@ -115,6 +115,7 @@ follow a **grant**, not a live capability check.
 | [channel-stats.md](channel-stats.md) | personal bests, daily bests and daily clears for a channel |
 | [game-flow.md](game-flow.md) | connecting, and what a live level looks like from level start to level end |
 | [settings.md](settings.md) | the settings dialog on both views, and opening WoS+ from a link that already carries settings |
+| [bot-access.md](bot-access.md) | telling streamers the chatbot is an invite-only beta, and the page that helps them ask for it |
 
 ---
 

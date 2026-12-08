@@ -20,7 +20,7 @@ test('GET /api/health returns 200 through the real Workers runtime', async ({ re
   expect(body).toMatchObject({ status: 'ok' });
 });
 
-for (const path of ['/', '/player', '/streamer', '/bot', '/bot/setup', '/bot/commands']) {
+for (const path of ['/', '/player', '/streamer', '/bot', '/bot/setup', '/bot/access', '/bot/commands']) {
   test(`${path} loads without unexpected console errors`, async ({ page }) => {
     await blockExternalNetwork(page);
     const { consoleErrors, unexpectedRequestFailures } = collectUnexpectedFailures(page);
