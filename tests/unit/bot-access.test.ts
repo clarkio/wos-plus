@@ -12,6 +12,8 @@ import {
  * hands them the request message to paste into the #wos-plus Discord channel.
  * The bot's "Bot Access Not Available" page links here with `?user=<login>`
  * so the message arrives already filled in.
+ *
+ * Spec: specs/bot-access.md.
  */
 
 describe('bot access constants', () => {
