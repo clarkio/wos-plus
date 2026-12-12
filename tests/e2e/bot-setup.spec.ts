@@ -6,10 +6,8 @@ import { blockExternalNetwork } from './e2e-harness';
  *
  * `/bot/setup` is the page the bot service redirects to after a streamer
  * authorizes WoS+ Bot, so the instructions a streamer needs at that moment
- * must actually be on it. These assertions pin the four things the issue
- * names — verify with `!ping`, mod the bot (rate limits + link-posting
- * moderation), copy the WoS mirror link, then `!mirror set <link>` — rather
- * than the page's wording around them.
+ * must actually be on it, in order. The bot needs moderator permissions
+ * before it will answer commands, including the `!ping` setup check.
  */
 
 test('/bot/setup lists the post-authorization steps', async ({ page }) => {
@@ -17,14 +15,13 @@ test('/bot/setup lists the post-authorization steps', async ({ page }) => {
   const response = await page.goto('/bot/setup', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
 
-  const steps = page.locator('[data-setup-steps]');
-  // The hero counts the steps in prose ("Four short steps"), which silently
-  // goes stale if a step is added or merged. Pin the rendered count so the
-  // two can't drift apart unnoticed.
-  await expect(steps.locator('li.sp-setup-item')).toHaveCount(4);
-  await expect(steps).toContainText('!ping');
-  await expect(steps).toContainText('/mod WoSPlusBot');
-  await expect(steps).toContainText('!mirror set');
+  const steps = page.locator('[data-setup-steps] li.sp-setup-item');
+  // Keep the rendered count aligned with the hero's "Four short steps".
+  await expect(steps).toHaveCount(4);
+  await expect(steps.nth(0).locator('code')).toHaveText('/mod WoSPlusBot');
+  await expect(steps.nth(1).getByText('!ping', { exact: true })).toBeVisible();
+  await expect(steps.nth(2).getByRole('heading')).toContainText('mirror link');
+  await expect(steps.nth(3)).toContainText('!mirror set');
 });
 
 test('/bot links to the setup instructions', async ({ page }) => {
