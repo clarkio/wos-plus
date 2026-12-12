@@ -10,7 +10,7 @@ import Twitch from "../../components/Icons/Twitch.astro";
 
 <WosBaseLayout
   title="Set up WoS+ Bot | Twitch Chatbot for Words on Stream"
-  description="Finish setting up WoS+ Bot in your Twitch stream: verify the bot, mod it, and connect your Words on Stream mirror link."
+  description="Finish setting up WoS+ Bot in your Twitch stream: mod the bot, verify it responds, and connect your Words on Stream mirror link."
   keywords="words on stream, wos, chatbot, twitch bot, wos plus bot, setup, mirror link, mod the bot"
 >
   <div class="sp-bot">
@@ -47,32 +47,11 @@ import Twitch from "../../components/Icons/Twitch.astro";
         <li class="sp-setup-item sp-setup-1">
           <div class="sp-setup-num">1</div>
           <div class="sp-setup-body">
-            <h2>Check the bot is in your chat</h2>
-            <p>
-              Go to your own Twitch chat and send <code>!ping</code>. WoS+ Bot
-              should reply with <code>Pong!</code> within a second or two.
-            </p>
-            <p class="sp-setup-note">
-              No reply? Give it a minute and try again &mdash; the bot joins
-              shortly after you authorize. If it still says nothing, authorize
-              again from the <a href="/bot">bot page</a>.
-            </p>
-            <p class="sp-setup-note">
-              Did authorizing say <strong>&ldquo;Bot Access Not
-              Available&rdquo;</strong>? The bot is an invite-only beta and
-              your channel isn&rsquo;t approved yet:
-              <a href="/bot/access">request access</a> first.
-            </p>
-          </div>
-        </li>
-
-        <li class="sp-setup-item sp-setup-2">
-          <div class="sp-setup-num">2</div>
-          <div class="sp-setup-body">
             <h2>Give the bot moderator permissions</h2>
             <p>
-              In your chat, send <code>/mod WoSPlusBot</code>. This matters for
-              two reasons:
+              In your own Twitch chat, send <code>/mod WoSPlusBot</code>
+              before trying any bot commands. WoS+ Bot needs moderator
+              permissions to respond. They also help with:
             </p>
             <ul class="sp-setup-list">
               <li>
@@ -89,6 +68,29 @@ import Twitch from "../../components/Icons/Twitch.astro";
                 links in your moderation setup &mdash; prevents that.
               </li>
             </ul>
+          </div>
+        </li>
+
+        <li class="sp-setup-item sp-setup-2">
+          <div class="sp-setup-num">2</div>
+          <div class="sp-setup-body">
+            <h2>Check the bot is in your chat</h2>
+            <p>
+              Once WoS+ Bot is a moderator, send <code>!ping</code> in your
+              Twitch chat. WoS+ Bot should reply with <code>Pong!</code>.
+            </p>
+            <p class="sp-setup-note">
+              No reply? Check that WoS+ Bot is listed as a moderator in your
+              channel. Give the bot up to a minute to join and pick up the
+              change, then try again. If it still doesn&rsquo;t reply,
+              authorize again from the <a href="/bot">bot page</a>.
+            </p>
+            <p class="sp-setup-note">
+              Did authorizing say <strong>&ldquo;Bot Access Not
+              Available&rdquo;</strong>? The bot is an invite-only beta and
+              your channel isn&rsquo;t approved yet:
+              <a href="/bot/access">request access</a> first.
+            </p>
           </div>
         </li>
 
