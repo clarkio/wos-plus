@@ -1,18 +1,24 @@
 # Channel stats
 
-WoS+ shows three numbers for the connected Twitch channel:
+WoS+ shows up to four numbers for the connected Twitch channel:
 
 - **all-time best** — the highest level the channel has ever reached
 - **daily best** — the highest level the channel has reached today
 - **daily clears** — how many boards the channel has cleared today
+- **best clear streak today** — the most boards the channel has cleared in a
+  row today
 
-The two daily numbers are written by **the chatbot**, and only channels that
-have the chatbot enabled have them. Channels without the chatbot see only the
-all-time best.
+The daily numbers are written by **the chatbot**, and only channels that have
+the chatbot enabled have them. Channels without the chatbot see only the
+all-time best, which stays free for everyone.
 
-Having the chatbot is **granted, not detected** — turned on for a channel by
-hand today, and intended to become a paid feature a streamer opts into. It is a
-long-lived property of the channel that nothing during a stream changes. See
+Having the chatbot is **granted, not detected**. Until paid Membership starts
+it is turned on for a channel by hand (the invite-only beta). After that it
+comes with a **Membership**: a streamer whose Membership is Suspended (they
+stopped paying and their grace ran out) no longer has the chatbot, and their
+daily badges are hidden like any other channel without it. A streamer whose
+access was revoked by hand no longer has it either. It is a long-lived property
+of the channel that nothing during a stream changes. See
 [README.md](README.md#which-channels-have-the-chatbot).
 
 "Today" means the current day in UTC, so the daily numbers reset at the same
@@ -68,24 +74,66 @@ case it is typed in.
 ### Scenario: a channel with the chatbot and a full set of records
 
 - **Given** the channel `clarkio` has the chatbot enabled
-- **And** it has reached level 42 at some point, level 30 today, and cleared 3
-  boards today
+- **And** it has reached level 42 at some point, level 30 today, cleared 3
+  boards today, and cleared 2 of them in a row
 - **When** its stats are read
 - **Then** the all-time best is 42, the daily best is 30, the daily clears are
-  3, and the channel is reported as having the chatbot
+  3, the best clear streak today is 2, and the channel is reported as having
+  the chatbot
+
+### Scenario: a streamer whose Membership is Suspended
+
+- **Given** the channel `somestreamer` was allowed the chatbot
+- **And** its Membership is Suspended
+- **When** its stats are read
+- **Then** the channel is reported as not having the chatbot, and the daily
+  numbers come back as zero
+
+### Scenario: a streamer whose Membership is in its grace period
+
+- **Given** the channel `somestreamer` stopped paying two days ago
+- **And** its grace period has not run out
+- **When** its stats are read
+- **Then** the channel is still reported as having the chatbot
+
+### Scenario: a streamer whose access was revoked
+
+- **Given** the channel `somestreamer` was allowed the chatbot
+- **And** its access has since been revoked
+- **When** its stats are read
+- **Then** the channel is reported as not having the chatbot
+
+### Scenario: a streamer the Membership check has never seen
+
+- **Given** the channel `clarkio` is allowed the chatbot
+- **And** it has no Membership record yet (for example, during the free beta)
+- **When** its stats are read
+- **Then** the channel is reported as having the chatbot
+
+### Scenario: the Membership records cannot be read
+
+- **Given** the channel `clarkio` is allowed the chatbot
+- **And** WoS+ cannot read Membership records (for example, they have not been
+  set up yet)
+- **When** its stats are read
+- **Then** whether the channel has the chatbot is decided by the allowlist
+  alone, as before Membership existed
+
+  This keeps the daily badges working if the website is updated before the
+  chatbot's Membership records exist, instead of hiding them for every channel.
 
 ### Scenario: a channel without the chatbot
 
 - **Given** the channel `somestreamer` does not have the chatbot enabled
 - **When** its stats are read
 - **Then** the channel is reported as not having the chatbot, and the daily
-  best and daily clears come back as zero
+  best, daily clears and best clear streak today come back as zero
 
 ### Scenario: a channel WoS+ has never seen
 
 - **Given** the channel `brandnew` has no records of any kind
 - **When** its stats are read
-- **Then** all three numbers come back as zero and the channel is reported as
+- **Then** all four numbers come back as zero and the channel is reported as
   not having the chatbot — this is a normal answer, not a failure
 
 ### Scenario: a channel with an all-time best but nothing yet today
@@ -93,7 +141,7 @@ case it is typed in.
 - **Given** the channel `clarkio` has an all-time best of 42
 - **And** it has not played yet today
 - **When** its stats are read
-- **Then** the all-time best is 42 and both daily numbers are zero
+- **Then** the all-time best is 42 and all the daily numbers are zero
 
 ### Scenario: yesterday's daily numbers do not carry over
 
@@ -101,7 +149,7 @@ case it is typed in.
   yesterday
 - **And** it has not played yet today
 - **When** its stats are read
-- **Then** the daily best and daily clears are zero
+- **Then** the daily best, daily clears and best clear streak today are zero
 
 ### Scenario: whether the channel has the chatbot cannot be determined
 
@@ -138,8 +186,8 @@ case it is typed in.
 - **Given** a player or streamer connects WoS+ to the channel `clarkio`
 - **And** that channel has the chatbot enabled for it
 - **When** the connection is made
-- **Then** the all-time best, daily best and daily clears for that channel are
-  shown
+- **Then** the all-time best, daily best, daily clears and best clear streak
+  today for that channel are shown
 
   All three numbers together are only meaningful for a channel with the chatbot;
   the daily pair comes from the chatbot, so the scenario below covers what a
@@ -149,8 +197,8 @@ case it is typed in.
 
 - **Given** WoS+ is connected to a channel that does not have the chatbot
 - **When** the numbers are shown
-- **Then** the daily best and daily clears badges are hidden entirely, and the
-  all-time best badge stays visible
+- **Then** the daily best, daily clears and best clear streak badges are
+  hidden entirely, and the all-time best badge stays visible
 
   A channel without the chatbot has no daily numbers to show, and an empty badge
   just takes up space on the stream.
@@ -181,7 +229,7 @@ case it is typed in.
 
 ### Scenario: large numbers still fit on one row
 
-- **Given** the level and the three record badges together are wider than the
+- **Given** the level and the record badges together are wider than the
   space available
 - **When** they are shown
 - **Then** the whole row is scaled down so it stays on a single line, and it is
