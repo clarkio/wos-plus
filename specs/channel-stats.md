@@ -18,8 +18,12 @@ comes with a **Membership**: a streamer whose Membership is Suspended (they
 stopped paying and their grace ran out) no longer has the chatbot, and their
 daily badges are hidden like any other channel without it. A streamer whose
 access was revoked by hand no longer has it either. It is a long-lived property
-of the channel that nothing during a stream changes. See
-[README.md](README.md#which-channels-have-the-chatbot).
+of the channel that nothing during a stream changes: losing the chatbot takes
+effect the next time WoS+ connects to the channel, because a refresh during a
+stream only ever turns the daily badges on (see C2 in
+[README.md](README.md#which-channels-have-the-chatbot)). Membership is checked
+about once an hour and a streamer's grace lasts days, so a stream that has
+already started keeps its badges until it reconnects.
 
 "Today" means the current day in UTC, so the daily numbers reset at the same
 moment for every channel regardless of where the streamer lives.
@@ -106,9 +110,14 @@ case it is typed in.
 ### Scenario: a streamer the Membership check has never seen
 
 - **Given** the channel `clarkio` is allowed the chatbot
-- **And** it has no Membership record yet (for example, during the free beta)
+- **And** it has no Membership record yet
 - **When** its stats are read
 - **Then** the channel is reported as having the chatbot
+
+  A channel has no record during the free beta, and after paid Membership starts
+  only until the chatbot's next Membership check, which gives every allowed
+  channel a record. A missing record means "not checked yet", never "not
+  paying", which is the same rule the chatbot itself uses.
 
 ### Scenario: the Membership records cannot be read
 
@@ -189,9 +198,9 @@ case it is typed in.
 - **Then** the all-time best, daily best, daily clears and best clear streak
   today for that channel are shown
 
-  All three numbers together are only meaningful for a channel with the chatbot;
-  the daily pair comes from the chatbot, so the scenario below covers what a
-  channel without it sees.
+  All four numbers together are only meaningful for a channel with the chatbot;
+  the three daily numbers come from the chatbot, so the scenario below covers
+  what a channel without it sees.
 
 ### Scenario: the daily badges are hidden for channels without the chatbot
 
@@ -222,10 +231,10 @@ case it is typed in.
 
 ### Scenario: a failed refresh leaves the numbers alone
 
-- **Given** the numbers on screen are 42, 30 and 3
+- **Given** the numbers on screen are 42, 30, 3 and 2
 - **And** the channel records cannot be reached
 - **When** a refresh is attempted
-- **Then** the three numbers on screen are unchanged
+- **Then** the four numbers on screen are unchanged
 
 ### Scenario: large numbers still fit on one row
 
