@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { clockHandAngles, startThemeClock } from '../../src/scripts/theme-clock';
+import { clockHandAngles, midnightCountdown, startThemeClock } from '../../src/scripts/theme-clock';
 
 /**
  * The New Year's theme's clock shows the viewer's own local time and ticks
@@ -91,5 +91,92 @@ describe('startThemeClock', () => {
 
     expect(hand('second')).toBe('0deg');
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+// specs/game-flow.md § "the New Year's theme counts down to midnight"
+describe('midnightCountdown', () => {
+  it.each([
+    [50, '10'],
+    [51, '9'],
+    [55, '5'],
+    [59, '1'],
+  ])('shows the seconds left at 23:59:%i', (s, label) => {
+    expect(midnightCountdown(at(23, 59, s, 500))).toBe(label);
+  });
+
+  it.each([
+    [0, 0],
+    [0, 5],
+  ])('cheers "Happy New Year!" at 00:00:%i and for the first six seconds of the year', (m, s) => {
+    expect(midnightCountdown(at(0, m, s))).toBe('Happy New Year!');
+  });
+
+  it.each([
+    ['23:59:49', at(23, 59, 49, 999)],
+    ['00:00:06', at(0, 0, 6)],
+    ['23:58:55', at(23, 58, 55)],
+    ['12:00:00', at(12, 0, 0)],
+    ['11:59:55', at(11, 59, 55)],
+  ])('shows nothing at %s', (_label, time) => {
+    expect(midnightCountdown(time)).toBeNull();
+  });
+});
+
+describe('startThemeClock with a countdown', () => {
+  let face: HTMLElement;
+  let countdown: HTMLElement;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    face = document.createElement('div');
+    countdown = document.createElement('div');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is empty and inactive until ten seconds before midnight', () => {
+    vi.setSystemTime(at(23, 59, 48));
+    const stop = startThemeClock(face, countdown);
+
+    expect(countdown.textContent).toBe('');
+    expect(countdown.hasAttribute('data-count')).toBe(false);
+
+    vi.advanceTimersByTime(2000);
+    expect(countdown.textContent).toBe('10');
+    expect(countdown.getAttribute('data-count')).toBe('10');
+    stop();
+  });
+
+  it('counts down each second, then cheers, then clears', () => {
+    vi.setSystemTime(at(23, 59, 57));
+    const stop = startThemeClock(face, countdown);
+    const seen: string[] = [countdown.textContent];
+
+    for (let i = 0; i < 3; i += 1) {
+      vi.advanceTimersByTime(1000);
+      seen.push(countdown.textContent);
+    }
+    expect(seen).toEqual(['3', '2', '1', 'Happy New Year!']);
+    expect(countdown.getAttribute('data-count')).toBe('new-year');
+
+    vi.advanceTimersByTime(6000);
+    expect(countdown.textContent).toBe('');
+    expect(countdown.hasAttribute('data-count')).toBe(false);
+    stop();
+  });
+
+  it('flips its beat every second, so each number can start its animation afresh', () => {
+    vi.setSystemTime(at(23, 59, 52));
+    const stop = startThemeClock(face, countdown);
+    const first = countdown.getAttribute('data-beat');
+
+    vi.advanceTimersByTime(1000);
+    const second = countdown.getAttribute('data-beat');
+
+    expect([first, second].sort()).toEqual(['even', 'odd']);
+    stop();
   });
 });
