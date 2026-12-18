@@ -30,7 +30,8 @@ type ChatMessage = { message: string; timestamp: number; consumed: boolean };
 type WordLogEntry = { text: string; kind: 'found' | 'missed' | 'unguessed' };
 
 // How long `<html data-level-passed>` stays up after a passed level. Long
-// enough for a theme's flourish (the Christmas Santa's 4.3s peek) to finish.
+// enough for a theme's flourish (the Christmas Santa's 4.3s peek, the New
+// Year's 4.3s fireworks) to finish.
 const LEVEL_PASSED_MARK_MS = 4500;
 
 type EventTypes = 'level_end' | 'level_clear' | 'one_star' | 'three_stars' | 'new_all_time_pb' | 'new_daily_pb' | 'new_daily_clear';
