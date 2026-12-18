@@ -1,0 +1,572 @@
+/* ==========================================================================
+   "New Year's" theme
+   --------------------------------------------------------------------------
+   Midnight-party skin: a deep midnight-blue backdrop, champagne gold, silver,
+   magenta and cyan borders, Limelight art-deco headings, a clinking glass on
+   the word log, a clock striking midnight in the top-left corner, a garland
+   of sparkling stars along the top edge, confetti drifting down the screen,
+   a champagne bottle that hops in from the bottom right, and fireworks that
+   burst over it when a level is passed.
+
+   Applied when the document root carries `data-theme="new-year"`. Shared by
+   both the player and streamer views. Like the other seasonal themes, only
+   visual properties are touched here: the grid layout, sizing logic and every
+   id/class the spectator script drives (#level-value, #correct-words-log,
+   .word-group, .correct-word, …) are left as they are. Corners stay squarish
+   (4–6px) and glows small, so they fit inside the existing gutters.
+
+   Limelight is used for headings and labels only. Words, letters and numbers
+   stay in Fredoka so they remain easy to read on stream.
+
+   Motion follows web.dev / Chrome's motion guidance: only `transform` (and
+   its `translate` / `rotate` / `scale` longhands) and `opacity` are animated,
+   which stays on the compositor and is cheap in an OBS browser source; the
+   confetti and every animation exist only under
+   `prefers-reduced-motion: no-preference`; otherwise there is no confetti,
+   the stars stay lit but still, the bottle stands still in its corner, and a
+   passed level's fireworks fade in and out in place.
+   ========================================================================== */
+
+/* --- Grid backdrop: midnight blue with a faint champagne glow ------------- */
+[data-theme="new-year"] .player-wos-main-grid,
+[data-theme="new-year"] .streamer-wos-main-grid {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(232, 193, 101, 0.12) 0, rgba(232, 193, 101, 0) 55%),
+    radial-gradient(circle at 85% 4%, rgba(255, 79, 160, 0.07) 0, rgba(255, 79, 160, 0) 30%),
+    var(--ny-night);
+  font-family: var(--font-ui);
+}
+
+/* --- Board: champagne-gold panel ----------------------------------------- */
+[data-theme="new-year"] .player-wos-board-container,
+[data-theme="new-year"] .streamer-wos-board-container {
+  background: var(--ny-panel);
+  border: 2px solid var(--ny-gold);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(232, 193, 101, 0.45);
+}
+
+/* --- Chat: silver panel -------------------------------------------------- */
+[data-theme="new-year"] .player-twitch-chat-frame,
+[data-theme="new-year"] .streamer-twitch-chat-frame {
+  background: var(--ny-night-deep);
+  border: 2px solid var(--ny-silver);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(201, 209, 227, 0.35);
+}
+
+/* --- Settings button: gold --------------------------------------------- */
+[data-theme="new-year"] .settings-button {
+  background: var(--ny-gold);
+  border: none;
+  border-radius: 5px;
+  color: var(--ny-ink-dark);
+  box-shadow: 0 0 8px rgba(232, 193, 101, 0.5);
+}
+
+[data-theme="new-year"] .settings-button:hover {
+  background: var(--ny-gold-bright);
+  border: none;
+  color: var(--ny-ink-dark);
+}
+
+/* --- HUD: LEVEL block + record badges ------------------------------------ */
+[data-theme="new-year"] .player-channel-data-container .level-current,
+[data-theme="new-year"] .streamer-channel-data-container .level-current {
+  background: var(--ny-panel);
+  border: 2px solid var(--ny-gold);
+  border-radius: 6px;
+  box-shadow: 0 0 8px rgba(232, 193, 101, 0.35);
+}
+
+[data-theme="new-year"] .player-channel-data-container .level-title,
+[data-theme="new-year"] .streamer-channel-data-container .level-title {
+  font-family: var(--font-gala);
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--ny-gold);
+}
+
+[data-theme="new-year"] .player-channel-data-container .level-value,
+[data-theme="new-year"] .streamer-channel-data-container .level-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ny-white);
+  text-shadow: 0 0 6px rgba(232, 193, 101, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="new-year"] .player-channel-data-container .level-record,
+[data-theme="new-year"] .streamer-channel-data-container .level-record {
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Trophy / personal best — champagne gold, dark ink (11.5:1). */
+[data-theme="new-year"] .player-channel-data-container .level-record:nth-child(1),
+[data-theme="new-year"] .streamer-channel-data-container .level-record:nth-child(1) {
+  background: var(--ny-gold);
+  color: var(--ny-ink-dark);
+}
+
+/* Daily best — silver, dark ink (12.8:1). */
+[data-theme="new-year"] .player-channel-data-container .level-record:nth-child(2),
+[data-theme="new-year"] .streamer-channel-data-container .level-record:nth-child(2) {
+  background: var(--ny-silver);
+  color: var(--ny-ink-dark);
+}
+
+/* Daily clears — party magenta, white ink (5.3:1). */
+[data-theme="new-year"] .player-channel-data-container .level-record:nth-child(3),
+[data-theme="new-year"] .streamer-channel-data-container .level-record:nth-child(3) {
+  background: var(--ny-magenta);
+  color: var(--ny-white);
+}
+
+[data-theme="new-year"] .player-channel-data-container .level-record .icon,
+[data-theme="new-year"] .player-channel-data-container .level-record-value,
+[data-theme="new-year"] .streamer-channel-data-container .level-record .icon,
+[data-theme="new-year"] .streamer-channel-data-container .level-record-value {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Word log: gold-trimmed panel with a clinking glass on the header ---- */
+[data-theme="new-year"] .correct-words-log {
+  background: var(--ny-panel);
+  border: 2px solid var(--ny-gold);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(232, 193, 101, 0.3);
+}
+
+[data-theme="new-year"] .correct-words-header {
+  font-family: var(--font-gala);
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--ny-gold-bright);
+}
+
+/* Decorative: the empty alternative text keeps screen readers from reading
+   "clinking glasses" before the heading. The first declaration is the
+   fallback for browsers without the `content: … / alt` syntax. */
+[data-theme="new-year"] .correct-words-header::before {
+  content: "\1F942\00A0"; /* 🥂 + non-breaking space */
+  content: "\1F942\00A0" / "";
+}
+
+[data-theme="new-year"] .correct-words-header .made-by-component {
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  color: var(--ny-silver);
+}
+
+/* Length badge — small gold square */
+[data-theme="new-year"] .player-bottom-container .word-group,
+[data-theme="new-year"] .streamer-bottom-container .word-group {
+  border-bottom-color: rgba(232, 193, 101, 0.22);
+}
+
+[data-theme="new-year"] .player-bottom-container .word-group__title,
+[data-theme="new-year"] .streamer-bottom-container .word-group__title {
+  background: var(--ny-gold);
+  color: var(--ny-ink-dark);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  padding: 0.15em 0.35em;
+}
+
+/* Found word — midnight chip */
+[data-theme="new-year"] .player-bottom-container .correct-word,
+[data-theme="new-year"] .streamer-bottom-container .correct-word {
+  background: var(--ny-panel-raised);
+  color: var(--ny-white);
+  border-color: transparent;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Missed word — magenta chip */
+[data-theme="new-year"] .player-bottom-container .correct-word.missing-word,
+[data-theme="new-year"] .streamer-bottom-container .correct-word.missing-word {
+  background: var(--ny-magenta);
+  border-color: transparent;
+  color: var(--ny-white);
+}
+
+/* Empty slot — a faint silver outline, still waiting for midnight (#211). */
+[data-theme="new-year"] .player-bottom-container .correct-word.unguessed-word,
+[data-theme="new-year"] .streamer-bottom-container .correct-word.unguessed-word {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(201, 209, 227, 0.35);
+  opacity: 0.8;
+}
+
+/* --- Letters panel: cyan ------------------------------------------------- */
+[data-theme="new-year"] .level-data-container {
+  background: var(--ny-panel);
+  border: 2px solid var(--ny-cyan);
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(63, 198, 224, 0.3);
+}
+
+[data-theme="new-year"] .level-data-container .letters-label,
+[data-theme="new-year"] .level-data-container .hidden-letter-label,
+[data-theme="new-year"] .level-data-container .fake-letter-label {
+  font-family: var(--font-gala);
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--ny-silver);
+}
+
+[data-theme="new-year"] .level-data-container .letters {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ny-white);
+  letter-spacing: 2px;
+}
+
+[data-theme="new-year"] .level-data-container .hidden-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ny-gold-bright);
+  letter-spacing: 2px;
+}
+
+[data-theme="new-year"] .level-data-container .fake-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ny-magenta-bright);
+  letter-spacing: 2px;
+}
+
+/* --- Decorations: a midnight clock top-left and a garland of stars --------
+   Drawn with pseudo-elements and inline SVG so no markup or script changes.
+   Fixed to the viewport, above the panels, and ignoring the pointer, so they
+   never block the board, chat or settings button. The garland tiles along
+   the top edge; the clock sits over its left end, just right of the
+   settings button so the button doesn't hide it. The top-right corner is
+   left alone: it holds the level and record badges. */
+[data-theme="new-year"] .player-wos-main-grid::before,
+[data-theme="new-year"] .streamer-wos-main-grid::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cg transform='translate%2840 42%29'%3E%3Ccircle r='30' fill='%230e1330' stroke='%23e8c165' stroke-width='5'/%3E%3Ccircle r='26' fill='none' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M0.0 -23.0L0.0 -18.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M10.7 -19.9L10.5 -18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M18.6 -11.5L18.2 -10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M21.5 -0.0L18.0 -0.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M18.6 11.5L18.2 10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M10.7 19.9L10.5 18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M0.0 23.0L0.0 18.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M-10.7 19.9L-10.5 18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-18.6 11.5L-18.2 10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-21.5 0.0L-18.0 0.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M-18.6 -11.5L-18.2 -10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-10.8 -19.9L-10.5 -18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M0 0L-1.5 -14' stroke='%23ffe39a' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M0 0L0 -21' stroke='%23ffe39a' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle r='3' fill='%23ff4fa0'/%3E%3C/g%3E%3Cpath d='M84.0 13.0L86.1 19.1L92.6 19.2L87.4 23.1L89.3 29.3L84.0 25.6L78.7 29.3L80.6 23.1L75.4 19.2L81.9 19.1Z' fill='%23ffe39a' stroke='%238d7436' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M80.0 57.0L81.2 60.4L84.8 60.5L81.9 62.6L82.9 66.0L80.0 64.0L77.1 66.0L78.1 62.6L75.2 60.5L78.8 60.4Z' fill='%235fd8ec' stroke='%231d5f6a' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M18.0 83.0L19.2 86.4L22.8 86.5L19.9 88.6L20.9 92.0L18.0 90.0L15.1 92.0L16.1 88.6L13.2 86.5L16.8 86.4Z' fill='%23ff4fa0' stroke='%236a1d3f' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E%3Cpath d='M0 5Q30 19 60 5Q90 19 120 5' fill='none' stroke='%23e8c165' stroke-width='2' stroke-dasharray='1 3' stroke-linecap='round'/%3E%3Cpath d='M0 4Q30 18 60 4Q90 18 120 4' fill='none' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M15 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M15.0 18.0L17.0 23.2L22.6 23.5L18.2 27.1L19.7 32.5L15.0 29.4L10.3 32.5L11.8 27.1L7.4 23.5L13.0 23.2Z' fill='%23e8c165' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3Cpath d='M45 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M45.0 18.0L47.0 23.2L52.6 23.5L48.2 27.1L49.7 32.5L45.0 29.4L40.3 32.5L41.8 27.1L37.4 23.5L43.0 23.2Z' fill='%23c9d1e3' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='43' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3Cpath d='M75 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M75.0 18.0L77.0 23.2L82.6 23.5L78.2 27.1L79.7 32.5L75.0 29.4L70.3 32.5L71.8 27.1L67.4 23.5L73.0 23.2Z' fill='%23ff4fa0' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='73' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3Cpath d='M105 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M105.0 18.0L107.0 23.2L112.6 23.5L108.2 27.1L109.7 32.5L105.0 29.4L100.3 32.5L101.8 27.1L97.4 23.5L103.0 23.2Z' fill='%235fd8ec' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='103' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3C/svg%3E");
+  background-position: var(--ny-clock-inset) 0, top left;
+  background-repeat: no-repeat, repeat-x;
+  background-size:
+    var(--ny-clock-size) var(--ny-clock-size),
+    var(--ny-garland-tile) calc(var(--ny-garland-tile) * 44 / 120);
+}
+
+/* Sparkle: one glow layer, lined up with the stars and lighting every other
+   one (gold and magenta). It hops one star along and back, so the sparkle
+   chases between gold/magenta and silver/cyan. The layer starts one tile left
+   of the screen so the hop never uncovers its left edge. The stars underneath
+   stay lit, and the hop moves with `transform` only. Two hops every 2.4s,
+   far below three flashes a second. */
+[data-theme="new-year"] .player-wos-main-grid::after,
+[data-theme="new-year"] .streamer-wos-main-grid::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: calc(-1 * var(--ny-garland-tile));
+  z-index: 5;
+  width: calc(100vw + var(--ny-garland-tile));
+  height: calc(var(--ny-garland-tile) * 44 / 120);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E%3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23e8c165' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23e8c165' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23e8c165' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23c9d1e3' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23c9d1e3' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23c9d1e3' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%23ff4fa0' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%23ff4fa0' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23ff4fa0' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='0' stop-color='%235fd8ec' stop-opacity='0.9'/%3E%3Cstop offset='0.45' stop-color='%235fd8ec' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%235fd8ec' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='15' cy='26' r='15' fill='url%28%23g0%29'/%3E%3Ccircle cx='75' cy='26' r='15' fill='url%28%23g2%29'/%3E%3C/svg%3E") top left / var(--ny-garland-tile) 100% repeat-x;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="new-year"] .player-wos-main-grid::after,
+  [data-theme="new-year"] .streamer-wos-main-grid::after {
+    animation: ny-sparkle 2.4s steps(1, end) infinite;
+  }
+}
+
+@keyframes ny-sparkle {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(calc(var(--ny-garland-tile) / 4)); }
+}
+
+/* Falling confetti. Each layer is a tile of confetti repeated over a sheet
+   one tile larger than the screen; sliding the sheet by exactly one tile and
+   starting again loops without a seam, the same technique as the Christmas
+   snow. The two layers use different tiles and speeds so the fall looks
+   random. Under reduced motion there is no confetti at all: frozen pieces
+   would just look like specks on the panels. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="new-year"] body::before,
+  [data-theme="new-year"] body::after {
+    content: "";
+    position: fixed;
+    top: -1260px;
+    left: -420px;
+    z-index: 6;
+    width: calc(100vw + 420px);
+    height: calc(100vh + 1260px);
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 1260'%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%239b7bff' fill-opacity='0.95' transform='translate%28139 196%29 rotate%2812%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23e8c165' fill-opacity='0.95' transform='translate%28224 463%29 rotate%28129%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23ffe39a' fill-opacity='0.95' transform='translate%2843 528%29 rotate%2823%29'/%3E%3Ccircle cx='32' cy='711' r='2.2' fill='%23ffe39a' fill-opacity='0.95'/%3E%3Cpath d='M0 0q3 -4 6 0t6 0' fill='none' stroke='%23ff4fa0' stroke-opacity='0.95' stroke-width='1.9' stroke-linecap='round' transform='translate%28391 726%29 rotate%2812%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23c9d1e3' fill-opacity='0.95' transform='translate%2827 1076%29 rotate%28107%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%239b7bff' fill-opacity='0.95' transform='translate%2856 392%29 rotate%2846%29'/%3E%3Ccircle cx='239' cy='242' r='2.2' fill='%23e8c165' fill-opacity='0.95'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23ff4fa0' fill-opacity='0.95' transform='translate%28236 778%29 rotate%28174%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23ff4fa0' fill-opacity='0.95' transform='translate%28322 587%29 rotate%2892%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23ffe39a' fill-opacity='0.95' transform='translate%28329 878%29 rotate%2820%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%239b7bff' fill-opacity='0.95' transform='translate%28220 1097%29 rotate%28114%29'/%3E%3Ccircle cx='404' cy='155' r='2.2' fill='%23ff4fa0' fill-opacity='0.95'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23e8c165' fill-opacity='0.95' transform='translate%2869 616%29 rotate%28171%29'/%3E%3Ccircle cx='233' cy='990' r='2.2' fill='%23c9d1e3' fill-opacity='0.95'/%3E%3Ccircle cx='248' cy='729' r='2.2' fill='%23ff4fa0' fill-opacity='0.95'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%239b7bff' fill-opacity='0.95' transform='translate%28390 598%29 rotate%2816%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%239b7bff' fill-opacity='0.95' transform='translate%28291 813%29 rotate%28114%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23e8c165' fill-opacity='0.95' transform='translate%28164 840%29 rotate%28118%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23ffe39a' fill-opacity='0.95' transform='translate%28255 622%29 rotate%2873%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23ff4fa0' fill-opacity='0.95' transform='translate%28108 494%29 rotate%2820%29'/%3E%3Cpath d='M0 0q3 -4 6 0t6 0' fill='none' stroke='%23ffe39a' stroke-opacity='0.95' stroke-width='1.9' stroke-linecap='round' transform='translate%28170 354%29 rotate%28110%29'/%3E%3Cpath d='M0 0q3 -4 6 0t6 0' fill='none' stroke='%23c9d1e3' stroke-opacity='0.95' stroke-width='1.9' stroke-linecap='round' transform='translate%28120 525%29 rotate%28174%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23ffe39a' fill-opacity='0.95' transform='translate%28395 196%29 rotate%2838%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%235fd8ec' fill-opacity='0.95' transform='translate%28102 611%29 rotate%2846%29'/%3E%3Crect x='-3.6' y='-1.9' width='7.2' height='3.8' rx='0.6' fill='%23c9d1e3' fill-opacity='0.95' transform='translate%2810 529%29 rotate%28156%29'/%3E%3C/svg%3E") 0 0 / 420px 1260px repeat;
+    opacity: 0.8;
+    will-change: transform;
+    animation: ny-confetti-fall-near 38s linear infinite;
+  }
+
+  [data-theme="new-year"] body::after {
+    top: -1400px;
+    left: -560px;
+    width: calc(100vw + 560px);
+    height: calc(100vh + 1400px);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 1400'%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23ff4fa0' fill-opacity='0.8' transform='translate%28254 783%29 rotate%28115%29'/%3E%3Ccircle cx='328' cy='264' r='1.4' fill='%235fd8ec' fill-opacity='0.8'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23c9d1e3' fill-opacity='0.8' transform='translate%28439 138%29 rotate%2836%29'/%3E%3Cpath d='M0 0q3 -4 6 0t6 0' fill='none' stroke='%23e8c165' stroke-opacity='0.8' stroke-width='1.2' stroke-linecap='round' transform='translate%28448 968%29 rotate%28152%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%235fd8ec' fill-opacity='0.8' transform='translate%28533 913%29 rotate%28166%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23e8c165' fill-opacity='0.8' transform='translate%2816 739%29 rotate%289%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23ff4fa0' fill-opacity='0.8' transform='translate%28140 50%29 rotate%2883%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%239b7bff' fill-opacity='0.8' transform='translate%28466 726%29 rotate%2875%29'/%3E%3Cpath d='M0 0q3 -4 6 0t6 0' fill='none' stroke='%23c9d1e3' stroke-opacity='0.8' stroke-width='1.2' stroke-linecap='round' transform='translate%28368 641%29 rotate%28104%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%239b7bff' fill-opacity='0.8' transform='translate%28550 1171%29 rotate%2865%29'/%3E%3Ccircle cx='133' cy='408' r='1.4' fill='%23e8c165' fill-opacity='0.8'/%3E%3Cpath d='M0 0q3 -4 6 0t6 0' fill='none' stroke='%23ff4fa0' stroke-opacity='0.8' stroke-width='1.2' stroke-linecap='round' transform='translate%28226 1180%29 rotate%2817%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23ffe39a' fill-opacity='0.8' transform='translate%28469 9%29 rotate%2813%29'/%3E%3Ccircle cx='541' cy='558' r='1.4' fill='%23e8c165' fill-opacity='0.8'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23e8c165' fill-opacity='0.8' transform='translate%28432 381%29 rotate%2879%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23e8c165' fill-opacity='0.8' transform='translate%28532 1057%29 rotate%2834%29'/%3E%3Ccircle cx='63' cy='91' r='1.4' fill='%23ff4fa0' fill-opacity='0.8'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%239b7bff' fill-opacity='0.8' transform='translate%28110 712%29 rotate%2833%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23ffe39a' fill-opacity='0.8' transform='translate%28217 554%29 rotate%280%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23c9d1e3' fill-opacity='0.8' transform='translate%28536 1120%29 rotate%285%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%239b7bff' fill-opacity='0.8' transform='translate%28222 1190%29 rotate%28147%29'/%3E%3Ccircle cx='546' cy='303' r='1.4' fill='%23c9d1e3' fill-opacity='0.8'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23e8c165' fill-opacity='0.8' transform='translate%28187 418%29 rotate%2819%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%235fd8ec' fill-opacity='0.8' transform='translate%28325 344%29 rotate%2894%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23ff4fa0' fill-opacity='0.8' transform='translate%28255 1335%29 rotate%28147%29'/%3E%3Ccircle cx='218' cy='876' r='1.4' fill='%23c9d1e3' fill-opacity='0.8'/%3E%3Cpath d='M0 0q3 -4 6 0t6 0' fill='none' stroke='%239b7bff' stroke-opacity='0.8' stroke-width='1.2' stroke-linecap='round' transform='translate%28144 271%29 rotate%28161%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%23ff4fa0' fill-opacity='0.8' transform='translate%28115 1323%29 rotate%28154%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%235fd8ec' fill-opacity='0.8' transform='translate%2834 159%29 rotate%2865%29'/%3E%3Crect x='-2.2' y='-1.2' width='4.5' height='2.4' rx='0.6' fill='%235fd8ec' fill-opacity='0.8' transform='translate%28391 364%29 rotate%28125%29'/%3E%3C/svg%3E") 0 0 / 560px 1400px repeat;
+    opacity: 0.6;
+    animation-name: ny-confetti-fall-far;
+    animation-duration: 66s;
+  }
+}
+
+@keyframes ny-confetti-fall-near {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(420px, 1260px, 0); }
+}
+
+@keyframes ny-confetti-fall-far {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(560px, 1400px, 0); }
+}
+
+/* --- A champagne bottle that hops in from the bottom-right corner ---------
+   The New Year's cousin of the Christmas snowman, on the same 40s clock:
+   every 40 seconds the bottle (with a glass of bubbly beside it) hops in
+   from off screen, stops in the corner, wiggles with a "Happy New Year!"
+   speech bubble, turns round and hops back out. Bottle and bubble are
+   pseudo-elements on the root sharing one clock, so the bubble shows only
+   while the bottle is standing still. Both ignore the pointer. Only
+   `translate`, `rotate`, `scale` and `opacity` animate. Size scales with the
+   viewport so it stays small on a 1080p OBS source and on a phone alike. */
+html[data-theme="new-year"]::before {
+  content: "";
+  position: fixed;
+  right: 12px;
+  bottom: 4px;
+  z-index: 7;
+  width: var(--ny-bottle-size);
+  height: calc(var(--ny-bottle-size) * 150 / 120);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150'%3E%3Cellipse cx='60' cy='145' rx='44' ry='5' fill='%23e8c165' fill-opacity='0.3'/%3E%3Cpath d='M34 144Q26 144 26 136V86Q26 70 38 62Q42 58 42 50V22H54V50Q54 58 58 62Q70 70 70 86V136Q70 144 62 144Z' fill='%231c4d34' stroke='%230b2418' stroke-width='2'/%3E%3Cpath d='M33 84Q33 72 41 66' fill='none' stroke='%23ffffff' stroke-opacity='0.35' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M40 8H56V30Q56 36 58 40H38Q40 36 40 30Z' fill='%23e8c165' stroke='%238d7436' stroke-width='1.5'/%3E%3Cpath d='M40 24H56' stroke='%238d7436' stroke-width='1.2'/%3E%3Crect x='38' y='2' width='20' height='8' rx='3' fill='%23c9a24a' stroke='%238d7436' stroke-width='1.2'/%3E%3Crect x='30' y='96' width='36' height='28' rx='3' fill='%23f7f3ea' stroke='%23e8c165' stroke-width='2'/%3E%3Cpath d='M48.0 102.0L50.0 107.2L55.6 107.5L51.2 111.1L52.7 116.5L48.0 113.4L43.3 116.5L44.8 111.1L40.4 107.5L46.0 107.2Z' fill='%23e8c165' stroke='%238d7436' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M84 70H112L106 104Q98 112 90 104Z' fill='%23ffe39a' fill-opacity='0.55' stroke='%23f7f3ea' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M86 78H110L106 102Q98 108 90 102Z' fill='%23e8c165' fill-opacity='0.85'/%3E%3Ccircle cx='94' cy='94' r='1.6' fill='%23ffffff'/%3E%3Ccircle cx='100' cy='86' r='1.3' fill='%23ffffff'/%3E%3Ccircle cx='97' cy='99' r='1.1' fill='%23ffffff'/%3E%3Ccircle cx='103' cy='94' r='1.2' fill='%23ffffff'/%3E%3Cpath d='M98 108V138M86 140H110' stroke='%23f7f3ea' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='-0' r='0'/%3E%3Cpath d='M80.0 47.0L81.2 50.4L84.8 50.5L81.9 52.6L82.9 56.0L80.0 54.0L77.1 56.0L78.1 52.6L75.2 50.5L78.8 50.4Z' fill='%23ff4fa0' stroke='%236a1d3f' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M110.0 52.0L110.9 54.7L113.8 54.8L111.5 56.5L112.4 59.2L110.0 57.6L107.6 59.2L108.5 56.5L106.2 54.8L109.1 54.7Z' fill='%235fd8ec' stroke='%231d5f6a' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  transform-origin: 50% 100%;
+}
+
+html[data-theme="new-year"]::after {
+  content: "Happy New Year!";
+  position: fixed;
+  right: calc(var(--ny-bottle-size) + 4px);
+  bottom: calc(var(--ny-bottle-size) * 0.95);
+  z-index: 7;
+  padding: 0.3em 0.6em;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-gala);
+  font-weight: 400;
+  font-size: clamp(13px, 2vmin, 19px);
+  color: var(--ny-ink-dark);
+  background: var(--ny-gold);
+  border: 2px solid var(--ny-white);
+  border-radius: 6px 6px 0 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transform-origin: 100% 100%;
+  opacity: 0;
+}
+
+/* The motion exists only when the visitor has not asked for less of it.
+   Otherwise the bottle stands quietly in its corner and says nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="new-year"]::before {
+    translate: calc(100% + 40px) 0;
+    animation: ny-bottle-hop 40s linear infinite;
+  }
+
+  html[data-theme="new-year"]::after {
+    animation: ny-bottle-speak 40s linear infinite;
+  }
+}
+
+@keyframes ny-bottle-hop {
+  0% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: 1 1; }
+  8% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: 1 1; }
+  9.0% { translate: calc((calc(100% + 40px)) * 0.929) -6px; rotate: -3deg; scale: 1 1; }
+  10.0% { translate: calc((calc(100% + 40px)) * 0.857) 0; rotate: 3deg; scale: 1 1; }
+  11.0% { translate: calc((calc(100% + 40px)) * 0.786) -6px; rotate: -3deg; scale: 1 1; }
+  12.0% { translate: calc((calc(100% + 40px)) * 0.714) 0; rotate: 3deg; scale: 1 1; }
+  13.0% { translate: calc((calc(100% + 40px)) * 0.643) -6px; rotate: -3deg; scale: 1 1; }
+  14.0% { translate: calc((calc(100% + 40px)) * 0.571) 0; rotate: 3deg; scale: 1 1; }
+  15.0% { translate: calc((calc(100% + 40px)) * 0.500) -6px; rotate: -3deg; scale: 1 1; }
+  16.0% { translate: calc((calc(100% + 40px)) * 0.429) 0; rotate: 3deg; scale: 1 1; }
+  17.0% { translate: calc((calc(100% + 40px)) * 0.357) -6px; rotate: -3deg; scale: 1 1; }
+  18.0% { translate: calc((calc(100% + 40px)) * 0.286) 0; rotate: 3deg; scale: 1 1; }
+  19.0% { translate: calc((calc(100% + 40px)) * 0.214) -6px; rotate: -3deg; scale: 1 1; }
+  20.0% { translate: calc((calc(100% + 40px)) * 0.143) 0; rotate: 3deg; scale: 1 1; }
+  21.0% { translate: calc((calc(100% + 40px)) * 0.071) -6px; rotate: -3deg; scale: 1 1; }
+  22% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  24% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  25% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  26% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  27% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  28% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  29% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  30% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  31% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  32% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  33% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  34% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  35% { translate: 0 0; rotate: 5deg; scale: 1 1; }
+  36% { translate: 0 0; rotate: -5deg; scale: 1 1; }
+  37% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  38% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  40% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+  42% { translate: 0 0; rotate: 0deg; scale: -1 1; }
+  43.0% { translate: calc((calc(100% + 40px)) * 0.071) -6px; rotate: -3deg; scale: -1 1; }
+  44.0% { translate: calc((calc(100% + 40px)) * 0.143) 0; rotate: 3deg; scale: -1 1; }
+  45.0% { translate: calc((calc(100% + 40px)) * 0.214) -6px; rotate: -3deg; scale: -1 1; }
+  46.0% { translate: calc((calc(100% + 40px)) * 0.286) 0; rotate: 3deg; scale: -1 1; }
+  47.0% { translate: calc((calc(100% + 40px)) * 0.357) -6px; rotate: -3deg; scale: -1 1; }
+  48.0% { translate: calc((calc(100% + 40px)) * 0.429) 0; rotate: 3deg; scale: -1 1; }
+  49.0% { translate: calc((calc(100% + 40px)) * 0.500) -6px; rotate: -3deg; scale: -1 1; }
+  50.0% { translate: calc((calc(100% + 40px)) * 0.571) 0; rotate: 3deg; scale: -1 1; }
+  51.0% { translate: calc((calc(100% + 40px)) * 0.643) -6px; rotate: -3deg; scale: -1 1; }
+  52.0% { translate: calc((calc(100% + 40px)) * 0.714) 0; rotate: 3deg; scale: -1 1; }
+  53.0% { translate: calc((calc(100% + 40px)) * 0.786) -6px; rotate: -3deg; scale: -1 1; }
+  54.0% { translate: calc((calc(100% + 40px)) * 0.857) 0; rotate: 3deg; scale: -1 1; }
+  55.0% { translate: calc((calc(100% + 40px)) * 0.929) -6px; rotate: -3deg; scale: -1 1; }
+  56% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: -1 1; }
+  100% { translate: calc(100% + 40px) 0; rotate: 0deg; scale: -1 1; }
+}
+
+@keyframes ny-bottle-speak {
+  0%, 24% { opacity: 0; scale: 0.6; }
+  25.5% { opacity: 1; scale: 1.08; }
+  27%, 36% { opacity: 1; scale: 1; }
+  37.5%, 100% { opacity: 0; scale: 0.6; }
+}
+
+/* --- Fireworks over the bottle when a level is passed ----------------------
+   specs/game-flow.md: while the spectator marks <html data-level-passed>
+   (about 4.5s after each passed level) three fireworks burst over the
+   bottom-right corner, above where the bottle stands, twice, with a
+   "Cheers!" bubble, and fade away. The cork pop comes from the theme's
+   levelPassSound (src/data/themes.ts).
+
+   The .level-pass-flourish element (WosGameView.astro, aria-hidden, drawing
+   nothing under any other theme) marks where they burst; the bursts are its
+   ::before and the bubble its ::after. Without the mark both are invisible.
+   Only `scale`, `rotate` and `opacity` animate. Under reduced motion they
+   fade in and out in place instead of bursting. */
+[data-theme="new-year"] .level-pass-flourish {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--ny-bottle-size) * 1.2);
+  z-index: 7;
+  width: calc(var(--ny-bottle-size) * 2.6);
+  height: calc(var(--ny-bottle-size) * 2.6 * 170 / 240);
+  pointer-events: none;
+}
+
+[data-theme="new-year"] .level-pass-flourish::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 170'%3E%3Cpath d='M191.2 62.0L222.0 62.0' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='228.6' cy='62.0' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='208.0' cy='68.9' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M189.9 67.7L217.6 81.1' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='223.6' cy='84.0' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='202.1' cy='81.2' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M186.2 72.3L205.4 96.4' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='209.5' cy='101.6' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='191.4' cy='89.7' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M180.9 74.9L187.8 104.9' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='189.3' cy='111.3' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='178.0' cy='92.8' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M175.1 74.9L168.2 104.9' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='166.7' cy='111.3' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='164.6' cy='89.7' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M169.8 72.3L150.6 96.4' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='146.5' cy='101.6' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='153.9' cy='81.2' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M166.1 67.7L138.4 81.1' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='132.4' cy='84.0' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='148.0' cy='68.9' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M164.8 62.0L134.0 62.0' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='127.4' cy='62.0' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='148.0' cy='55.1' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M166.1 56.3L138.4 42.9' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='132.4' cy='40.0' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='153.9' cy='42.8' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M169.8 51.7L150.6 27.6' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='146.5' cy='22.4' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='164.6' cy='34.3' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M175.1 49.1L168.2 19.1' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='166.7' cy='12.7' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='178.0' cy='31.2' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M180.9 49.1L187.8 19.1' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='189.3' cy='12.7' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='191.4' cy='34.3' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M186.2 51.7L205.4 27.6' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='209.5' cy='22.4' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='202.1' cy='42.8' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Cpath d='M189.9 56.3L217.6 42.9' stroke='%23e8c165' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='223.6' cy='40.0' r='2.6' fill='%23ffe39a'/%3E%3Ccircle cx='208.0' cy='55.1' r='1.8' fill='%23ffe39a' fill-opacity='0.85'/%3E%3Ccircle cx='178' cy='62' r='6.2' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath d='M94.2 50.0L118.0 50.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='123.1' cy='50.0' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='107.0' cy='56.2' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M92.8 55.1L113.4 67.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='117.9' cy='69.5' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='100.8' cy='66.8' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M89.1 58.8L101.0 79.4' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='103.5' cy='83.9' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='90.2' cy='73.0' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M84.0 60.2L84.0 84.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='84.0' cy='89.1' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='77.8' cy='73.0' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M78.9 58.8L67.0 79.4' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='64.5' cy='83.9' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='67.2' cy='66.8' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M75.2 55.1L54.6 67.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='50.1' cy='69.5' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='61.0' cy='56.2' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M73.8 50.0L50.0 50.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='44.9' cy='50.0' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='61.0' cy='43.8' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M75.2 44.9L54.6 33.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='50.1' cy='30.5' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='67.2' cy='33.2' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M78.9 41.2L67.0 20.6' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='64.4' cy='16.1' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='77.8' cy='27.0' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M84.0 39.8L84.0 16.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='84.0' cy='10.9' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='90.2' cy='27.0' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M89.1 41.2L101.0 20.6' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='103.5' cy='16.1' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='100.8' cy='33.2' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Cpath d='M92.8 44.9L113.4 33.0' stroke='%23ff4fa0' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='117.9' cy='30.4' r='2.6' fill='%23ffc2de'/%3E%3Ccircle cx='107.0' cy='43.8' r='1.8' fill='%23ffc2de' fill-opacity='0.85'/%3E%3Ccircle cx='84' cy='50' r='4.8' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath d='M139.8 120.0L158.0 120.0' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='161.9' cy='120.0' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='149.3' cy='125.6' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M138.3 124.6L153.0 135.3' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='156.2' cy='137.6' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='142.7' cy='134.7' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M134.4 127.4L140.0 144.7' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='141.2' cy='148.4' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='132.0' cy='138.2' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M129.6 127.4L124.0 144.7' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='122.8' cy='148.4' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='121.3' cy='134.7' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M125.7 124.6L111.0 135.3' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='107.8' cy='137.6' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='114.7' cy='125.6' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M124.2 120.0L106.0 120.0' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='102.1' cy='120.0' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='114.7' cy='114.4' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M125.7 115.4L111.0 104.7' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='107.8' cy='102.4' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='121.3' cy='105.3' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M129.6 112.6L124.0 95.3' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='122.8' cy='91.6' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='132.0' cy='101.8' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M134.4 112.6L140.0 95.3' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='141.2' cy='91.6' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='142.7' cy='105.3' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Cpath d='M138.3 115.4L153.0 104.7' stroke='%235fd8ec' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='156.2' cy='102.4' r='2.6' fill='%23d4f6fb'/%3E%3Ccircle cx='149.3' cy='114.4' r='1.8' fill='%23d4f6fb' fill-opacity='0.85'/%3E%3Ccircle cx='132' cy='120' r='3.6' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath d='M36.0 106.0L37.4 110.1L41.7 110.1L38.3 112.7L39.5 116.9L36.0 114.4L32.5 116.9L33.7 112.7L30.3 110.1L34.6 110.1Z' fill='%23ffe39a' stroke='%238d7436' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M222.0 127.0L223.2 130.4L226.8 130.5L223.9 132.6L224.9 136.0L222.0 134.0L219.1 136.0L220.1 132.6L217.2 130.5L220.8 130.4Z' fill='%23c9d1e3' stroke='%235b6378' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M120.0 9.0L121.2 12.4L124.8 12.5L121.9 14.6L122.9 18.0L120.0 16.0L117.1 18.0L118.1 14.6L115.2 12.5L118.8 12.4Z' fill='%235fd8ec' stroke='%231d5f6a' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgba(255, 227, 154, 0.55));
+  transform-origin: 60% 45%;
+  opacity: 0;
+}
+
+[data-theme="new-year"] .level-pass-flourish::after {
+  content: "Cheers!";
+  position: absolute;
+  left: 0;
+  top: 6%;
+  padding: 0.3em 0.6em;
+  white-space: nowrap;
+  font-family: var(--font-gala);
+  font-weight: 400;
+  font-size: clamp(14px, 2.2vmin, 21px);
+  color: var(--ny-white);
+  background: var(--ny-magenta);
+  border: 2px solid var(--ny-gold);
+  border-radius: 6px 6px 6px 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transform-origin: 0 100%;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="new-year"][data-level-passed] .level-pass-flourish::before {
+    animation: ny-fireworks-burst 4.3s ease-out both;
+  }
+
+  html[data-theme="new-year"][data-level-passed] .level-pass-flourish::after {
+    animation: ny-cheers-speak 4.3s ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="new-year"][data-level-passed] .level-pass-flourish::before,
+  html[data-theme="new-year"][data-level-passed] .level-pass-flourish::after {
+    animation: ny-fireworks-fade 4.3s ease-in-out both;
+  }
+}
+
+/* Two bursts: each blooms out from a spark, hangs for a moment and fades as
+   it spreads a little further. */
+@keyframes ny-fireworks-burst {
+  0% { scale: 0.15; rotate: -8deg; opacity: 0; }
+  8% { scale: 0.85; rotate: 0deg; opacity: 1; }
+  30% { scale: 1.05; rotate: 2deg; opacity: 1; }
+  42% { scale: 1.15; rotate: 3deg; opacity: 0; }
+  46% { scale: 0.15; rotate: 8deg; opacity: 0; }
+  54% { scale: 0.85; rotate: 0deg; opacity: 1; }
+  78% { scale: 1.05; rotate: -2deg; opacity: 1; }
+  92%, 100% { scale: 1.15; rotate: -3deg; opacity: 0; }
+}
+
+@keyframes ny-cheers-speak {
+  0%, 6% { opacity: 0; scale: 0.6; }
+  10% { opacity: 1; scale: 1.08; }
+  13%, 80% { opacity: 1; scale: 1; }
+  88%, 100% { opacity: 0; scale: 0.6; }
+}
+
+@keyframes ny-fireworks-fade {
+  0% { opacity: 0; }
+  10%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* --- The WoS board itself -------------------------------------------------
+   The board is a cross-origin iframe (wos.gg), so nothing inside it can be
+   restyled from here. As with the other seasonal themes, it is tinted from
+   outside: a soft champagne glow sits over its edges. The overlay ignores
+   the pointer so the board works as before. */
+[data-theme="new-year"] .player-wos-board-container::after,
+[data-theme="new-year"] .streamer-wos-board-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(232, 193, 101, 0.12) 86%, rgba(232, 193, 101, 0.3) 100%);
+}

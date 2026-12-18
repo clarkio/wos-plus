@@ -124,6 +124,31 @@
   --xm-light-tile: clamp(72px, 8vmin, 110px);
   --xm-holly-size: clamp(60px, 9vmin, 110px);
   --xm-snowman-size: clamp(84px, 15vmin, 160px);
+
+  /* ==========================================================================
+     "New Year's" palette — champagne gold, silver, party magenta and cyan on
+     a deep midnight blue. Used only under `data-theme="new-year"`
+     (wos-theme-new-year.css). Magenta carries white ink (5.3:1); gold and
+     silver carry the dark ink (11.5:1 and 12.8:1).
+     ========================================================================== */
+  --ny-night: #070a1f;
+  --ny-night-deep: #03050f;
+  --ny-panel: #0e1330;
+  --ny-panel-raised: #1d2550;
+  --ny-gold: #e8c165;
+  --ny-gold-bright: #ffe39a;
+  --ny-silver: #c9d1e3;
+  --ny-magenta: #c2185b;
+  --ny-magenta-bright: #ff7ab8;
+  --ny-cyan: #3fc6e0;
+  --ny-white: #f7f3ea;
+  --ny-ink-dark: #0b0a14;
+  --font-gala: 'Limelight', 'Fredoka', serif;
+  --ny-garland-tile: clamp(72px, 8vmin, 110px);
+  --ny-clock-size: clamp(60px, 9vmin, 110px);
+  /* Clears the settings button in the top-left corner. */
+  --ny-clock-inset: 56px;
+  --ny-bottle-size: clamp(80px, 13vmin, 140px);
 }
 
 /* Base HTML Elements */

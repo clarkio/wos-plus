@@ -27,6 +27,7 @@ export const THEMES = [
   { id: 'halloween', label: 'Halloween' },
   { id: 'thanksgiving', label: 'Thanksgiving', levelPassSound: '/assets/gobble.wav' },
   { id: 'christmas', label: 'Christmas', levelPassSound: '/assets/ho-ho.wav' },
+  { id: 'new-year', label: "New Year's", levelPassSound: '/assets/cork-pop.wav' },
 ] as const satisfies readonly Theme[];
 
 export type ThemeId = (typeof THEMES)[number]['id'];
