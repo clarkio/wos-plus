@@ -74,8 +74,8 @@ so explicitly in the PR description — do not silently work around it.
 
 - **Never add a dependency without justifying it in the PR** — what it does, why
   a hand-rolled alternative is worse, and its maintenance status.
-- **Exact-pin every version.** This repo pins exactly (`"astro": "7.0.9"`, not
-  `"^7.0.9"`). Match that convention; use `pnpm add --save-exact`.
+- **Exact-pin every version.** This repo pins exactly (`"astro": "7.5.2"`, not
+  `"^7.5.2"`). Match that convention; use `pnpm add --save-exact`.
 - Commit the updated `pnpm-lock.yaml` in the same change.
 
 ### 2.4 The local gate
