@@ -12,7 +12,7 @@ It also hosts the WoS+ Bot pages: [bot.astro](../src/pages/bot.astro), [bot/setu
 Built with **Astro 7 + TypeScript**, deployed to **Cloudflare Pages** with Workers for serverless API routes.
 
 The authoritative versions are always in `package.json`, which **exact-pins**
-every dependency (`"astro": "7.0.9"`, not `"^7.0.9"`). Match that convention:
+every dependency (`"astro": "7.5.2"`, not `"^7.5.2"`). Match that convention:
 `pnpm add --save-exact`.
 
 ### Suitable Tasks for AI Agent
