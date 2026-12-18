@@ -1,6 +1,7 @@
 import { GameSpectator } from './wos-plus-main';
 import { normalizeMirrorUrl } from './mirror-url';
 import { normalizeTwitchLogin, twitchChannelExists } from './twitch-channel';
+import { startThemeClock } from './theme-clock';
 
 /**
  * The shared controller behind the player and streamer views (issue #128).
@@ -177,6 +178,9 @@ export function createViewController(view: ViewName): ViewController {
 
     // Initialize dialog API reference
     let settingsDialog: SettingsDialogApi | null = null;
+    // Stops the New Year's theme clock started by the last initialize(), so a
+    // client-side navigation never leaves two clocks ticking.
+    let stopThemeClock: (() => void) | undefined;
 
     const populateSettingsFormFromUrl = (urlParams: URLSearchParams) => {
       const mirrorUrlInput = document.getElementById(
@@ -413,6 +417,12 @@ export function createViewController(view: ViewName): ViewController {
     const initializePage = () => {
       // Reset dialog reference on each navigation
       settingsDialog = null;
+
+      // Keep the theme clock (drawn only by the New Year's theme) on the
+      // viewer's local time. Looked up afresh: a navigation replaces the DOM.
+      stopThemeClock?.();
+      const themeClock = document.querySelector<HTMLElement>(".theme-clock");
+      stopThemeClock = themeClock ? startThemeClock(themeClock) : undefined;
 
       // Initialize settings dialog
       const dialog = document.getElementById(`${view}-settings`) as SettingsDialogElement | null;

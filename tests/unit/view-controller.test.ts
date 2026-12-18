@@ -429,16 +429,18 @@ describe('view controller theme clock', () => {
     expect(secondHand()).toBe('318deg');
   });
 
-  it('runs one clock however often it initializes, and drives the clock in a replaced document', () => {
+  it('moves the clock to a replaced document and stops the old one', () => {
     const controller = createViewController('player');
     controller.initialize();
-    const timersAfterFirst = vi.getTimerCount();
+    const oldClock = document.querySelector('.theme-clock') as HTMLElement;
 
     renderView('player');
     controller.initialize();
+    vi.advanceTimersByTime(2000);
 
-    expect(vi.getTimerCount()).toBe(timersAfterFirst);
-    expect(secondHand()).toBe('300deg');
+    // The old clock stopped where it was; only the new one keeps ticking.
+    expect(oldClock.style.getPropertyValue('--clock-second')).toBe('300deg');
+    expect(secondHand()).toBe('312deg');
   });
 });
 
