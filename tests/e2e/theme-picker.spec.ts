@@ -14,6 +14,7 @@ const SEASONAL_THEMES = [
   ['halloween', 'Halloween'],
   ['thanksgiving', 'Thanksgiving'],
   ['christmas', 'Christmas'],
+  ['new-year', "New Year's"],
 ] as const;
 
 for (const [path, defaultTheme] of [
@@ -35,6 +36,7 @@ for (const [path, defaultTheme] of [
         'Halloween',
         'Thanksgiving',
         'Christmas',
+        "New Year's",
       ]);
 
       await select.selectOption(themeId);
@@ -270,6 +272,159 @@ for (const view of ['player', 'streamer'] as const) {
       const shown = await santa(page);
       expect(shown?.animation).toBe('xm-santa-fade');
       expect(shown?.bubbleAnimation).toBe('xm-santa-fade');
+    });
+  });
+}
+
+/**
+ * The New Year's decorations follow the Christmas layout: a garland of gold
+ * and silver stars along the top with a midnight clock in the top-left
+ * corner (the grid's ::before), a sparkle layer that hops between alternate
+ * stars (the grid's ::after), two layers of falling confetti (the body's
+ * ::before / ::after), and a champagne bottle that hops in from the bottom
+ * right (the root's ::before) with a "Happy New Year!" bubble (the root's
+ * ::after). Under reduced motion the confetti is gone, the stars stay lit but
+ * still, and the bottle stands quietly in its corner without a bubble.
+ */
+const newYearDecorations = (page: import('@playwright/test').Page, view: string) =>
+  page.evaluate((v) => {
+    const grid = document.querySelector(`.${v}-wos-main-grid`);
+    const garland = grid ? getComputedStyle(grid, '::before') : null;
+    const sparkle = grid ? getComputedStyle(grid, '::after') : null;
+    const bottle = getComputedStyle(document.documentElement, '::before');
+    const bubble = getComputedStyle(document.documentElement, '::after');
+    return {
+      confettiNear: getComputedStyle(document.body, '::before').content,
+      confettiFar: getComputedStyle(document.body, '::after').content,
+      garlandImage: garland?.backgroundImage.startsWith('url(') ?? false,
+      garlandPointerEvents: garland?.pointerEvents,
+      sparkle: sparkle?.animationName,
+      bottleContent: bottle.content,
+      bottleImage: bottle.backgroundImage.startsWith('url('),
+      bottlePointerEvents: bottle.pointerEvents,
+      bottleAnimation: bottle.animationName,
+      bubble: bubble.content,
+      bubbleAnimation: bubble.animationName,
+    };
+  }, view);
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} New Year's decorations`, () => {
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      await page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'new-year');
+      }, view);
+    });
+
+    test('shows falling confetti, sparkling stars and the hopping champagne bottle', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');
+      expect(await newYearDecorations(page, view)).toEqual({
+        confettiNear: '""',
+        confettiFar: '""',
+        garlandImage: true,
+        garlandPointerEvents: 'none',
+        sparkle: 'ny-sparkle',
+        bottleContent: '""',
+        bottleImage: true,
+        bottlePointerEvents: 'none',
+        bottleAnimation: 'ny-bottle-hop',
+        bubble: '"Happy New Year!"',
+        bubbleAnimation: 'ny-bottle-speak',
+      });
+    });
+
+    test('drops the confetti and holds the stars and bottle still when reduced motion is requested', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');
+      expect(await newYearDecorations(page, view)).toEqual({
+        confettiNear: 'none',
+        confettiFar: 'none',
+        garlandImage: true,
+        garlandPointerEvents: 'none',
+        sparkle: 'none',
+        bottleContent: '""',
+        bottleImage: true,
+        bottlePointerEvents: 'none',
+        bottleAnimation: 'none',
+        bubble: '"Happy New Year!"',
+        bubbleAnimation: 'none',
+      });
+    });
+  });
+}
+
+/**
+ * Fireworks burst over the bottom-right corner when a level is passed, drawn
+ * on the same `.level-pass-flourish` element as the Christmas Santa: the
+ * bursts are its ::before and the "Cheers!" bubble its ::after. Without the
+ * `<html data-level-passed>` mark both are invisible.
+ */
+const fireworks = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('.level-pass-flourish');
+    if (!el) return null;
+    const bursts = getComputedStyle(el, '::before');
+    const bubble = getComputedStyle(el, '::after');
+    return {
+      ariaHidden: el.getAttribute('aria-hidden'),
+      pointerEvents: getComputedStyle(el).pointerEvents,
+      image: bursts.backgroundImage.startsWith('url('),
+      burstsOpacity: bursts.opacity,
+      animation: bursts.animationName,
+      bubble: bubble.content,
+      bubbleAnimation: bubble.animationName,
+      bubbleOpacity: bubble.opacity,
+    };
+  });
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} New Year's fireworks`, () => {
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      await page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'new-year');
+      }, view);
+    });
+
+    test('stay hidden until a level is passed, then burst with a "Cheers!"', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');
+
+      expect(await fireworks(page)).toEqual({
+        ariaHidden: 'true',
+        pointerEvents: 'none',
+        image: true,
+        burstsOpacity: '0',
+        animation: 'none',
+        bubble: '"Cheers!"',
+        bubbleAnimation: 'none',
+        bubbleOpacity: '0',
+      });
+
+      await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
+      const shown = await fireworks(page);
+      expect(shown?.animation).toBe('ny-fireworks-burst');
+      expect(shown?.bubbleAnimation).toBe('ny-cheers-speak');
+    });
+
+    test('fade in place instead of bursting when reduced motion is requested', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');
+
+      await page.evaluate(() => (document.documentElement.dataset.levelPassed = 'true'));
+      const shown = await fireworks(page);
+      expect(shown?.animation).toBe('ny-fireworks-fade');
+      expect(shown?.bubbleAnimation).toBe('ny-fireworks-fade');
     });
   });
 }

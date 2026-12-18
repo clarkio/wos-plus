@@ -462,8 +462,8 @@ word from what that player typed in chat.
   near-miss or decent-effort sound that would otherwise play
 - **And** a level that ends the game still plays the end-of-game sound
 
-  Only the Thanksgiving and Christmas themes swap a passed level's sound (see
-  the next scenario for Christmas). Every other theme keeps the sounds above,
+  Only the Thanksgiving, Christmas and New Year's themes swap a passed level's
+  sound (see the next two scenarios). Every other theme keeps the sounds above,
   and the gobble obeys the same sounds setting and background-tab
   rule as every other sound.
 
@@ -483,6 +483,22 @@ word from what that player typed in chat.
   sounds setting and background-tab rule like every other sound, the picture
   does not. When the visitor's system asks for reduced motion, Santa fades in
   and out in place instead of floating in.
+
+### Scenario: fireworks and a cork pop on a passed level in the New Year's theme
+
+- **Given** the view is showing the New Year's theme
+- **When** a level is passed, with any number of stars, cleared or not
+- **Then** fireworks burst over the bottom-right corner, above where the
+  champagne bottle stands, with a "Cheers!" speech bubble, and fade away
+- **And**, if the sounds are switched on, a champagne cork pop plays once, in
+  place of the clear, near-miss or decent-effort sound that would otherwise
+  play
+- **And** a level that ends the game still plays the end-of-game sound, and
+  no fireworks go off
+
+  As with Santa, the fireworks go off whether or not the sounds are switched
+  on, and when the visitor's system asks for reduced motion they fade in and
+  out in place instead of bursting.
 
 ### Scenario: the game ends
 
