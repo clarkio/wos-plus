@@ -1556,6 +1556,65 @@ describe('GameSpectator class', () => {
     });
   });
 
+  // specs/game-flow.md § "fireworks and a cork pop on a passed level in the New Year's theme"
+  describe("handleLevelResults with the New Year's theme", () => {
+    const CORK_POP = '/assets/cork-pop.wav';
+    const unfilledSlot = () => [
+      { letters: ['t', 'e', 's', 't'], word: '', user: undefined, hitMax: false, index: 0, length: 4 },
+    ];
+    const fireworksShowing = () => document.documentElement.dataset.levelPassed === 'true';
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      spectator = new GameSpectator();
+      spectator.currentLevel = 10;
+      spectator.isSoundsEnabled = true;
+      document.documentElement.dataset.theme = 'new-year';
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      delete document.documentElement.dataset.theme;
+      delete document.documentElement.dataset.levelPassed;
+    });
+
+    const playedFiles = () =>
+      ((global as any).Audio as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
+
+    it('pops a cork instead of the clear sound when the level is cleared', async () => {
+      await (spectator as any).handleLevelResults(5);
+
+      expect(playedFiles()).toEqual([CORK_POP]);
+    });
+
+    it.each([1, 2, 3, 4])('pops a cork once for a %i-star pass that is not a clear', async (stars) => {
+      spectator.currentLevelSlots = unfilledSlot();
+
+      await (spectator as any).handleLevelResults(stars);
+
+      expect(playedFiles()).toEqual([CORK_POP]);
+    });
+
+    it('sets off the fireworks on a passed level, sounds or not, then puts them away', async () => {
+      spectator.isSoundsEnabled = false;
+      spectator.currentLevelSlots = unfilledSlot();
+
+      await (spectator as any).handleLevelResults(3);
+      expect((global as any).Audio).not.toHaveBeenCalled();
+      expect(fireworksShowing()).toBe(true);
+
+      vi.advanceTimersByTime(4500);
+      expect(fireworksShowing()).toBe(false);
+    });
+
+    it('sets off no fireworks and pops no cork when the game ends on a failed level', async () => {
+      await (spectator as any).handleLevelEnd();
+
+      expect(playedFiles()).toEqual(['/assets/loser.wav']);
+      expect(fireworksShowing()).toBe(false);
+    });
+  });
+
   describe('handleLetterReveal', () => {
     beforeEach(() => {
       spectator = new GameSpectator();

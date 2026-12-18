@@ -13,9 +13,23 @@ import {
  * pin that list and the rule for choosing which theme a view starts in.
  */
 describe('theme list', () => {
-  it('offers Default, Sticker Pop, Halloween, Thanksgiving and Christmas, in that order', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['default', 'sticker-pop', 'halloween', 'thanksgiving', 'christmas']);
-    expect(THEMES.map((t) => t.label)).toEqual(['Default', 'Sticker Pop', 'Halloween', 'Thanksgiving', 'Christmas']);
+  it("offers Default, Sticker Pop, Halloween, Thanksgiving, Christmas and New Year's, in that order", () => {
+    expect(THEMES.map((t) => t.id)).toEqual([
+      'default',
+      'sticker-pop',
+      'halloween',
+      'thanksgiving',
+      'christmas',
+      'new-year',
+    ]);
+    expect(THEMES.map((t) => t.label)).toEqual([
+      'Default',
+      'Sticker Pop',
+      'Halloween',
+      'Thanksgiving',
+      'Christmas',
+      "New Year's",
+    ]);
   });
 
   it('exposes the ids as a plain list for the inline scripts', () => {
@@ -28,11 +42,11 @@ describe('theme list', () => {
 });
 
 describe('isThemeId', () => {
-  it.each(['default', 'sticker-pop', 'halloween', 'thanksgiving', 'christmas'])('accepts %s', (id) => {
+  it.each(['default', 'sticker-pop', 'halloween', 'thanksgiving', 'christmas', 'new-year'])('accepts %s', (id) => {
     expect(isThemeId(id)).toBe(true);
   });
 
-  it.each([null, undefined, '', 'Halloween', 'Thanksgiving', 'Christmas', 'xmas', 'dark', 42])('rejects %s', (value) => {
+  it.each([null, undefined, '', 'Halloween', 'Thanksgiving', 'Christmas', 'xmas', 'New Year', "New Year's", 'newyear', 'dark', 42])('rejects %s', (value) => {
     expect(isThemeId(value)).toBe(false);
   });
 });
@@ -48,6 +62,10 @@ describe('resolveTheme', () => {
 
   it('restores a stored Christmas choice', () => {
     expect(resolveTheme('christmas', 'sticker-pop')).toBe('christmas');
+  });
+
+  it("restores a stored New Year's choice", () => {
+    expect(resolveTheme('new-year', 'default')).toBe('new-year');
   });
 
   it('falls back to the view default when nothing is stored', () => {
@@ -70,6 +88,10 @@ describe('levelPassSoundFor', () => {
 
   it('gives the Christmas theme a "ho ho" for a passed level', () => {
     expect(levelPassSoundFor('christmas')).toBe('/assets/ho-ho.wav');
+  });
+
+  it("gives the New Year's theme a champagne cork pop for a passed level", () => {
+    expect(levelPassSoundFor('new-year')).toBe('/assets/cork-pop.wav');
   });
 
   it.each(['default', 'sticker-pop', 'halloween'])('leaves %s on the usual sounds', (id) => {
