@@ -33,7 +33,7 @@ Avoid tasks requiring:
 ## Setup Instructions
 
 ### Prerequisites
-- Node.js 22 (what CI runs — see `.github/workflows/tests.yml`)
+- Node.js 22.23.4 or later, the minimum Astro 7.5.2 supports (CI runs the latest 22.x — see `.github/workflows/tests.yml`)
 - **pnpm** — the `packageManager` field in `package.json` is authoritative.
   Not npm; the lockfile is `pnpm-lock.yaml`.
 
