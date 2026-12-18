@@ -428,3 +428,67 @@ for (const view of ['player', 'streamer'] as const) {
     });
   });
 }
+
+/**
+ * The New Year's clock in the top-left corner tells the viewer's real local
+ * time and ticks every second (src/scripts/theme-clock.ts). Its hands are
+ * spans inside the `.theme-clock` element, rotated by custom properties the
+ * view controller keeps in step with the system clock. Under any other theme
+ * the element draws nothing.
+ */
+const clockHands = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const clock = document.querySelector('.theme-clock');
+    if (!clock) return null;
+    const rotation = (name: string) => {
+      const el = clock.querySelector(`.theme-clock__hand--${name}`);
+      return el ? getComputedStyle(el).rotate : null;
+    };
+    return {
+      display: getComputedStyle(clock).display,
+      ariaHidden: clock.getAttribute('aria-hidden'),
+      pointerEvents: getComputedStyle(clock).pointerEvents,
+      hour: rotation('hour'),
+      minute: rotation('minute'),
+      second: rotation('second'),
+    };
+  });
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} New Year's clock`, () => {
+    test.use({ timezoneId: 'America/New_York' });
+
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      // 23:59:30 on New Year's Eve, New York time.
+      await page.clock.install({ time: new Date('2026-12-31T23:59:30-05:00') });
+    });
+
+    test('shows the local time and ticks every second', async ({ page }) => {
+      await page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'new-year');
+      }, view);
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');
+
+      await expect.poll(() => clockHands(page)).toEqual({
+        display: 'block',
+        ariaHidden: 'true',
+        pointerEvents: 'none',
+        hour: '359.75deg',
+        minute: '357deg',
+        second: '180deg',
+      });
+
+      await page.clock.runFor(30_000);
+      await expect.poll(async () => (await clockHands(page))?.second).toBe('0deg');
+      // Midnight: every hand straight up.
+      expect(await clockHands(page)).toMatchObject({ hour: '0deg', minute: '0deg' });
+    });
+
+    test('is not drawn under another theme', async ({ page }) => {
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      expect((await clockHands(page))?.display).toBe('none');
+    });
+  });
+}

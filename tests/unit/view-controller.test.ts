@@ -72,6 +72,7 @@ function renderView(view: ViewName): void {
       <iframe id="${view}-twitch-chat-widget" src=""></iframe>
       <div id="correct-words-log"></div>
     </div>
+    <div class="theme-clock" aria-hidden="true"></div>
   `;
 }
 
@@ -407,6 +408,37 @@ describe('view controller lifecycle', () => {
     vi.advanceTimersByTime(500);
 
     expect(api.open).toHaveBeenCalled();
+  });
+});
+
+// specs/game-flow.md § "the New Year's clock tells the real time"
+describe('view controller theme clock', () => {
+  const secondHand = () =>
+    (document.querySelector('.theme-clock') as HTMLElement).style.getPropertyValue('--clock-second');
+
+  beforeEach(() => {
+    renderView('player');
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 50));
+  });
+
+  it('sets the clock to the current time and keeps it ticking', () => {
+    createViewController('player').initialize();
+    expect(secondHand()).toBe('300deg');
+
+    vi.advanceTimersByTime(3000);
+    expect(secondHand()).toBe('318deg');
+  });
+
+  it('runs one clock however often it initializes, and drives the clock in a replaced document', () => {
+    const controller = createViewController('player');
+    controller.initialize();
+    const timersAfterFirst = vi.getTimerCount();
+
+    renderView('player');
+    controller.initialize();
+
+    expect(vi.getTimerCount()).toBe(timersAfterFirst);
+    expect(secondHand()).toBe('300deg');
   });
 });
 
