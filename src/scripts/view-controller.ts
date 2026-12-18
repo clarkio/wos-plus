@@ -422,7 +422,8 @@ export function createViewController(view: ViewName): ViewController {
       // viewer's local time. Looked up afresh: a navigation replaces the DOM.
       stopThemeClock?.();
       const themeClock = document.querySelector<HTMLElement>(".theme-clock");
-      stopThemeClock = themeClock ? startThemeClock(themeClock) : undefined;
+      const themeCountdown = document.querySelector<HTMLElement>(".theme-countdown");
+      stopThemeClock = themeClock ? startThemeClock(themeClock, themeCountdown) : undefined;
 
       // Initialize settings dialog
       const dialog = document.getElementById(`${view}-settings`) as SettingsDialogElement | null;

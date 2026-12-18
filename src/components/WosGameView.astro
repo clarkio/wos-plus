@@ -260,4 +260,10 @@ const { view, viewLabel, title, description, keywords, defaultTheme } =
     <span class="theme-clock__hand theme-clock__hand--minute"></span>
     <span class="theme-clock__hand theme-clock__hand--second"></span>
   </div>
+
+  <!-- The New Year's theme's full-screen countdown over the last ten seconds
+       before the viewer's local midnight, then "Happy New Year!". Filled in
+       by src/scripts/theme-clock.ts; drawn only by that theme. Purely
+       decorative. -->
+  <div class="theme-countdown" aria-hidden="true"></div>
 </WosBaseLayout>
