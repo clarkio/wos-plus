@@ -30,7 +30,7 @@ The shape you need to know before touching code:
 | Web Workers | `src/scripts/wos-worker.ts`, `src/scripts/twitch-chat-worker.ts` | `postMessage` only; no DOM, no shared state |
 | Dictionary / word matching | `src/scripts/wos-words.ts` | The crown jewels. Highest-risk module, lowest coverage. |
 | Twitch channel names | `src/scripts/twitch-channel.ts` | Canonical normalization and 1–50 character validation |
-| UI themes | `src/data/themes.ts` → `src/components/ThemeControl.astro`, `src/styles/wos-theme-*.css` | One list feeds the settings picker and the first-paint script in `WosBaseLayout.astro`. A new theme is an entry there plus a `wos-theme-<id>.css` imported by the player and streamer stylesheets. An entry may also set `levelPassSound`, which replaces the level-pass sounds while that theme is showing (Thanksgiving's gobble, Christmas's "ho ho", New Year's cork pop). For a passed-level picture, the spectator marks `<html data-level-passed>` for 4.5s, which a theme can use to animate the `.level-pass-flourish` element in `WosGameView.astro` (Christmas's Santa, New Year's fireworks). The New Year's clock is a real `.theme-clock` element whose hands `src/scripts/theme-clock.ts` keeps on the viewer's local time, started by the view controller |
+| UI themes | `src/data/themes.ts` → `src/components/ThemeControl.astro`, `src/styles/wos-theme-*.css` | One list feeds the settings picker and the first-paint script in `WosBaseLayout.astro`. A new theme is an entry there plus a `wos-theme-<id>.css` imported by the player and streamer stylesheets. An entry may also set `levelPassSound`, which replaces the level-pass sounds while that theme is showing (Thanksgiving's gobble, Christmas's "ho ho", New Year's cork pop). For a passed-level picture, the spectator marks `<html data-level-passed>` for 4.5s, which a theme can use to animate the `.level-pass-flourish` element in `WosGameView.astro` (Christmas's Santa, New Year's fireworks). The New Year's clock is a real `.theme-clock` element whose hands `src/scripts/theme-clock.ts` keeps on the viewer's local time, started by the view controller; the same tick drives the full-screen `.theme-countdown` over the last ten seconds before local midnight |
 | Bot beta access | `src/pages/bot/access.astro` + `src/scripts/bot-access.ts` | How to ask for the invite-only beta (Discord `#wos-plus`, tag clarkio). The bot's "Bot Access Not Available" page is set to link to `/bot/access?user=<login>` once [wos-plus-bot#103](https://github.com/clarkio/wos-plus-bot/pull/103) ships, so keep the URL and the `user` parameter stable |
 | Bot command reference | `src/data/bot-commands.ts` → `src/pages/bot/commands.astro` | Hand-copied from the wos-plus-bot handlers; the bot's `!help` links to `/bot/commands`, so keep it in step with bot command changes |
 | API routes | `src/pages/api/**` | Must `export const prerender = false`; env via `locals.runtime.env`; CORS via `src/lib/cors.ts` |
@@ -143,7 +143,7 @@ Prefer a failing build over a paragraph of good advice.
 
 ## 4. Known state (keep current)
 
-- Test suite: **891 passing** Vitest tests across 27 files, plus **3
+- Test suite: **906 passing** Vitest tests across 27 files, plus **3
   `it.todo`**. Every remaining todo is a **known gap with a tracking issue or a
   stated coverage limitation** — none is simply an unwritten test, and none may
   be deleted to tidy the count. The decisions behind them are tabulated in
@@ -398,7 +398,8 @@ runtime.
   stars and champagne bottle held still under reduced motion, star garland and
   bottle present; fireworks hidden until `data-level-passed`, then bursting,
   or fading in place under reduced motion; the clock showing the local time
-  under a fixed Playwright clock and ticking on). WoS WebSocket and Twitch chat
+  under a fixed Playwright clock and ticking on, and the midnight countdown
+  running 10 to 1 then "Happy New Year!", fading under reduced motion). WoS WebSocket and Twitch chat
   connections are explicitly **out of scope** — that protocol handling is
   already covered deterministically by the fixture-driven worker tests
   (`tests/unit/wos-worker.test.ts`, `tests/unit/twitch-chat-worker.test.ts`).

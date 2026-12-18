@@ -684,8 +684,9 @@ button {
   font-size: 0.95rem;
 }
 
-/* The New Year's theme's clock (WosGameView.astro). Only that theme draws
-   it; everywhere else it takes no room and no paint. */
-.theme-clock {
+/* The New Year's theme's clock and midnight countdown (WosGameView.astro).
+   Only that theme draws them; everywhere else it takes no room and no paint. */
+.theme-clock,
+.theme-countdown {
   display: none;
 }

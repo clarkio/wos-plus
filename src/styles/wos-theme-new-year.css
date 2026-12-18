@@ -4,7 +4,8 @@
    Midnight-party skin: a deep midnight-blue backdrop, champagne gold, silver,
    magenta and cyan borders, Limelight art-deco headings, a clinking glass on
    the word log, a clock in the top-left corner that tells the viewer's own
-   local time, a garland
+   local time (with a full-screen countdown over the last ten seconds before
+   midnight), a garland
    of sparkling stars along the top edge, confetti drifting down the screen,
    a champagne bottle that hops in from the bottom right, and fireworks that
    burst over it when a level is passed.
@@ -327,6 +328,107 @@
   translate: -50% -50%;
   border-radius: 50%;
   background: var(--ny-magenta-bright);
+}
+
+/* --- The midnight countdown, full screen ----------------------------------
+   specs/game-flow.md § "the New Year's theme counts down to midnight". For
+   the last ten seconds before the viewer's local midnight,
+   src/scripts/theme-clock.ts writes "10" … "1" into the .theme-countdown
+   element (WosGameView.astro, aria-hidden) and sets `data-count`; at
+   midnight it shows "Happy New Year!" (`data-count="new-year"`) for six
+   seconds, then clears it. It covers the whole view, centred, above every
+   other decoration, and ignores the pointer so the game still works.
+
+   Each number pops in big and shrinks back as it fades. `data-beat` flips
+   between "odd" and "even" every second; the two keyframe names are the same
+   animation, and switching between them is what starts it over for each new
+   number. Only `scale` and `opacity` animate. Under reduced motion the numbers
+   just fade in place. */
+[data-theme="new-year"] .theme-countdown[data-count] {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4vw;
+  pointer-events: none;
+  text-align: center;
+  font-family: var(--font-gala);
+  font-weight: 400;
+  font-size: min(55vmin, 40vw);
+  line-height: 1;
+  color: var(--ny-gold-bright);
+  /* No text-stroke: Limelight's glyphs overlap their own contours, and a
+     stroke draws those seams. A tight dark shadow keeps the edge instead. */
+  text-shadow:
+    0 0 0.02em rgba(11, 10, 20, 0.95),
+    0 0 0.08em rgba(255, 227, 154, 0.9),
+    0 0 0.25em rgba(255, 79, 160, 0.55),
+    0 0.04em 0.12em rgba(0, 0, 0, 0.7);
+  font-variant-numeric: tabular-nums;
+  background: radial-gradient(circle at center, rgba(7, 10, 31, 0.55) 0, rgba(7, 10, 31, 0) 60%);
+}
+
+[data-theme="new-year"] .theme-countdown[data-count="new-year"] {
+  font-size: min(16vmin, 11vw);
+  color: var(--ny-white);
+  text-shadow:
+    0 0 0.1em rgba(255, 227, 154, 0.95),
+    0 0 0.3em rgba(255, 79, 160, 0.7),
+    0 0.04em 0.12em rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="new-year"] .theme-countdown[data-beat="odd"] {
+    animation: ny-countdown-pop-odd 1s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  [data-theme="new-year"] .theme-countdown[data-beat="even"] {
+    animation: ny-countdown-pop-even 1s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  /* The greeting arrives with the same pop but then stays up. */
+  [data-theme="new-year"] .theme-countdown[data-count="new-year"] {
+    animation: ny-countdown-cheer 6s ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="new-year"] .theme-countdown[data-count] {
+    animation: ny-countdown-fade 1s ease-in-out both;
+  }
+
+  [data-theme="new-year"] .theme-countdown[data-count="new-year"] {
+    animation: none;
+  }
+}
+
+@keyframes ny-countdown-pop-odd {
+  0% { scale: 1.9; opacity: 0; }
+  18% { scale: 1; opacity: 1; }
+  70% { scale: 0.92; opacity: 1; }
+  100% { scale: 0.7; opacity: 0; }
+}
+
+@keyframes ny-countdown-pop-even {
+  0% { scale: 1.9; opacity: 0; }
+  18% { scale: 1; opacity: 1; }
+  70% { scale: 0.92; opacity: 1; }
+  100% { scale: 0.7; opacity: 0; }
+}
+
+@keyframes ny-countdown-cheer {
+  0% { scale: 0.3; opacity: 0; }
+  6% { scale: 1.12; opacity: 1; }
+  10%, 85% { scale: 1; opacity: 1; }
+  100% { scale: 1.05; opacity: 0; }
+}
+
+@keyframes ny-countdown-fade {
+  0% { opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0.4; }
 }
 
 /* Sparkle: one glow layer, lined up with the stars and lighting every other
