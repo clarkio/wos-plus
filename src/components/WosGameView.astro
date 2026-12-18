@@ -251,4 +251,13 @@ const { view, viewLabel, title, description, keywords, defaultTheme } =
        <html data-level-passed> after a passed level (the Christmas theme's
        Santa, the New Year's theme's fireworks). Purely decorative. -->
   <div class="level-pass-flourish" aria-hidden="true"></div>
+
+  <!-- The New Year's theme's clock, set to the viewer's local time and ticked
+       every second by src/scripts/theme-clock.ts. Drawn only by that theme.
+       Purely decorative. -->
+  <div class="theme-clock" aria-hidden="true">
+    <span class="theme-clock__hand theme-clock__hand--hour"></span>
+    <span class="theme-clock__hand theme-clock__hand--minute"></span>
+    <span class="theme-clock__hand theme-clock__hand--second"></span>
+  </div>
 </WosBaseLayout>

@@ -683,3 +683,9 @@ button {
   font-weight: 600;
   font-size: 0.95rem;
 }
+
+/* The New Year's theme's clock (WosGameView.astro). Only that theme draws
+   it; everywhere else it takes no room and no paint. */
+.theme-clock {
+  display: none;
+}

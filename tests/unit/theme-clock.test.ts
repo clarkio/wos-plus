@@ -75,7 +75,7 @@ describe('startThemeClock', () => {
     vi.setSystemTime(at(9, 0, 0));
     const stop = startThemeClock(face);
 
-    vi.setSystemTime(at(21, 45, 0));
+    vi.setSystemTime(at(21, 44, 59));
     vi.advanceTimersByTime(1000);
 
     expect([hand('hour'), hand('minute')]).toEqual(['292.5deg', '270deg']);

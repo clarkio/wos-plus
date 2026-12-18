@@ -3,7 +3,8 @@
    --------------------------------------------------------------------------
    Midnight-party skin: a deep midnight-blue backdrop, champagne gold, silver,
    magenta and cyan borders, Limelight art-deco headings, a clinking glass on
-   the word log, a clock striking midnight in the top-left corner, a garland
+   the word log, a clock in the top-left corner that tells the viewer's own
+   local time, a garland
    of sparkling stars along the top edge, confetti drifting down the screen,
    a champagne bottle that hops in from the bottom right, and fireworks that
    burst over it when a level is passed.
@@ -244,13 +245,12 @@
   letter-spacing: 2px;
 }
 
-/* --- Decorations: a midnight clock top-left and a garland of stars --------
+/* --- Decorations: a garland of stars along the top ------------------------
    Drawn with pseudo-elements and inline SVG so no markup or script changes.
-   Fixed to the viewport, above the panels, and ignoring the pointer, so they
-   never block the board, chat or settings button. The garland tiles along
-   the top edge; the clock sits over its left end, just right of the
-   settings button so the button doesn't hide it. The top-right corner is
-   left alone: it holds the level and record badges. */
+   Fixed to the viewport, above the panels, and ignoring the pointer, so it
+   never blocks the board, chat or settings button. The clock over its left
+   end is a real element with hands; see "A clock on the viewer's own time"
+   below. */
 [data-theme="new-year"] .player-wos-main-grid::before,
 [data-theme="new-year"] .streamer-wos-main-grid::before {
   content: "";
@@ -259,13 +259,74 @@
   z-index: 5;
   pointer-events: none;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cg transform='translate%2840 42%29'%3E%3Ccircle r='30' fill='%230e1330' stroke='%23e8c165' stroke-width='5'/%3E%3Ccircle r='26' fill='none' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M0.0 -23.0L0.0 -18.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M10.7 -19.9L10.5 -18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M18.6 -11.5L18.2 -10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M21.5 -0.0L18.0 -0.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M18.6 11.5L18.2 10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M10.7 19.9L10.5 18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M0.0 23.0L0.0 18.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M-10.7 19.9L-10.5 18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-18.6 11.5L-18.2 10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-21.5 0.0L-18.0 0.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M-18.6 -11.5L-18.2 -10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-10.8 -19.9L-10.5 -18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M0 0L-1.5 -14' stroke='%23ffe39a' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M0 0L0 -21' stroke='%23ffe39a' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle r='3' fill='%23ff4fa0'/%3E%3C/g%3E%3Cpath d='M84.0 13.0L86.1 19.1L92.6 19.2L87.4 23.1L89.3 29.3L84.0 25.6L78.7 29.3L80.6 23.1L75.4 19.2L81.9 19.1Z' fill='%23ffe39a' stroke='%238d7436' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M80.0 57.0L81.2 60.4L84.8 60.5L81.9 62.6L82.9 66.0L80.0 64.0L77.1 66.0L78.1 62.6L75.2 60.5L78.8 60.4Z' fill='%235fd8ec' stroke='%231d5f6a' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M18.0 83.0L19.2 86.4L22.8 86.5L19.9 88.6L20.9 92.0L18.0 90.0L15.1 92.0L16.1 88.6L13.2 86.5L16.8 86.4Z' fill='%23ff4fa0' stroke='%236a1d3f' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44'%3E%3Cpath d='M0 5Q30 19 60 5Q90 19 120 5' fill='none' stroke='%23e8c165' stroke-width='2' stroke-dasharray='1 3' stroke-linecap='round'/%3E%3Cpath d='M0 4Q30 18 60 4Q90 18 120 4' fill='none' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M15 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M15.0 18.0L17.0 23.2L22.6 23.5L18.2 27.1L19.7 32.5L15.0 29.4L10.3 32.5L11.8 27.1L7.4 23.5L13.0 23.2Z' fill='%23e8c165' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3Cpath d='M45 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M45.0 18.0L47.0 23.2L52.6 23.5L48.2 27.1L49.7 32.5L45.0 29.4L40.3 32.5L41.8 27.1L37.4 23.5L43.0 23.2Z' fill='%23c9d1e3' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='43' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3Cpath d='M75 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M75.0 18.0L77.0 23.2L82.6 23.5L78.2 27.1L79.7 32.5L75.0 29.4L70.3 32.5L71.8 27.1L67.4 23.5L73.0 23.2Z' fill='%23ff4fa0' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='73' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3Cpath d='M105 11V18' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M105.0 18.0L107.0 23.2L112.6 23.5L108.2 27.1L109.7 32.5L105.0 29.4L100.3 32.5L101.8 27.1L97.4 23.5L103.0 23.2Z' fill='%235fd8ec' stroke='%233a2f14' stroke-width='1' stroke-linejoin='round'/%3E%3Ccircle cx='103' cy='23' r='1.3' fill='%23ffffff' fill-opacity='0.7'/%3E%3C/svg%3E");
-  background-position: var(--ny-clock-inset) 0, top left;
-  background-repeat: no-repeat, repeat-x;
-  background-size:
-    var(--ny-clock-size) var(--ny-clock-size),
-    var(--ny-garland-tile) calc(var(--ny-garland-tile) * 44 / 120);
+  background-position: top left;
+  background-repeat: repeat-x;
+  background-size: var(--ny-garland-tile) calc(var(--ny-garland-tile) * 44 / 120);
+}
+
+/* --- A clock on the viewer's own time, top left ---------------------------
+   specs/game-flow.md § "the New Year's clock tells the real time". The
+   .theme-clock element (WosGameView.astro, aria-hidden) sits just right of
+   the settings button so the button doesn't hide it. The face is inline SVG
+   (its centre is at 40,42 in a 110×110 box, which is where the hands pivot);
+   the hands are three spans turned by the `--clock-hour`, `--clock-minute`
+   and `--clock-second` angles that src/scripts/theme-clock.ts sets on the
+   element and refreshes every second from the system clock. Nothing here
+   animates: the second hand steps once a second, telling the time, so it
+   ticks under reduced motion too. */
+[data-theme="new-year"] .theme-clock {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: var(--ny-clock-inset);
+  z-index: 5;
+  width: var(--ny-clock-size);
+  height: var(--ny-clock-size);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cg transform='translate%2840 42%29'%3E%3Ccircle r='30' fill='%230e1330' stroke='%23e8c165' stroke-width='5'/%3E%3Ccircle r='26' fill='none' stroke='%238d7436' stroke-width='1'/%3E%3Cpath d='M0.0 -23.0L0.0 -18.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M10.7 -19.9L10.5 -18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M18.6 -11.5L18.2 -10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M21.5 -0.0L18.0 -0.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M18.6 11.5L18.2 10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M10.7 19.9L10.5 18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M0.0 23.0L0.0 18.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M-10.7 19.9L-10.5 18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-18.6 11.5L-18.2 10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-21.5 0.0L-18.0 0.0' stroke='%23f7f3ea' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M-18.6 -11.5L-18.2 -10.5' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M-10.8 -19.9L-10.5 -18.2' stroke='%23f7f3ea' stroke-width='1.4' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M84.0 13.0L86.1 19.1L92.6 19.2L87.4 23.1L89.3 29.3L84.0 25.6L78.7 29.3L80.6 23.1L75.4 19.2L81.9 19.1Z' fill='%23ffe39a' stroke='%238d7436' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M80.0 57.0L81.2 60.4L84.8 60.5L81.9 62.6L82.9 66.0L80.0 64.0L77.1 66.0L78.1 62.6L75.2 60.5L78.8 60.4Z' fill='%235fd8ec' stroke='%231d5f6a' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M18.0 83.0L19.2 86.4L22.8 86.5L19.9 88.6L20.9 92.0L18.0 90.0L15.1 92.0L16.1 88.6L13.2 86.5L16.8 86.4Z' fill='%23ff4fa0' stroke='%236a1d3f' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+[data-theme="new-year"] .theme-clock__hand {
+  position: absolute;
+  bottom: calc(100% - 42 / 110 * 100%);
+  left: calc(40 / 110 * 100%);
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  border-radius: 999px;
+  background: var(--ny-gold-bright);
+}
+
+[data-theme="new-year"] .theme-clock__hand--hour {
+  width: calc(3.4 / 110 * 100%);
+  height: calc(14 / 110 * 100%);
+  rotate: var(--clock-hour, 0deg);
+}
+
+[data-theme="new-year"] .theme-clock__hand--minute {
+  width: calc(2.2 / 110 * 100%);
+  height: calc(21 / 110 * 100%);
+  rotate: var(--clock-minute, 0deg);
+}
+
+[data-theme="new-year"] .theme-clock__hand--second {
+  width: calc(1.2 / 110 * 100%);
+  height: calc(23 / 110 * 100%);
+  background: var(--ny-magenta-bright);
+  rotate: var(--clock-second, 0deg);
+}
+
+/* The pivot cap over the hands. */
+[data-theme="new-year"] .theme-clock::after {
+  content: "";
+  position: absolute;
+  top: calc(42 / 110 * 100%);
+  left: calc(40 / 110 * 100%);
+  width: calc(6 / 110 * 100%);
+  height: calc(6 / 110 * 100%);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--ny-magenta-bright);
 }
 
 /* Sparkle: one glow layer, lined up with the stars and lighting every other
