@@ -73,6 +73,7 @@ function renderView(view: ViewName): void {
       <div id="correct-words-log"></div>
     </div>
     <div class="theme-clock" aria-hidden="true"></div>
+    <div class="theme-countdown" aria-hidden="true"></div>
   `;
 }
 
@@ -427,6 +428,14 @@ describe('view controller theme clock', () => {
 
     vi.advanceTimersByTime(3000);
     expect(secondHand()).toBe('318deg');
+  });
+
+  it('counts down to midnight on the countdown element', () => {
+    createViewController('player').initialize();
+    expect(document.querySelector('.theme-countdown')?.textContent).toBe('10');
+
+    vi.advanceTimersByTime(4000);
+    expect(document.querySelector('.theme-countdown')?.textContent).toBe('6');
   });
 
   it('moves the clock to a replaced document and stops the old one', () => {

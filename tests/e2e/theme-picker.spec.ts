@@ -492,3 +492,85 @@ for (const view of ['player', 'streamer'] as const) {
     });
   });
 }
+
+/**
+ * Ten seconds before the viewer's local midnight the New Year's theme counts
+ * down across the whole screen, then cheers "Happy New Year!"
+ * (src/scripts/theme-clock.ts drives the `.theme-countdown` element). Under
+ * reduced motion the numbers still change, but fade instead of zooming.
+ */
+const countdown = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('.theme-countdown');
+    if (!el) return null;
+    const style = getComputedStyle(el);
+    return {
+      text: el.textContent,
+      display: style.display,
+      position: style.position,
+      pointerEvents: style.pointerEvents,
+      ariaHidden: el.getAttribute('aria-hidden'),
+      animation: style.animationName,
+    };
+  });
+
+for (const view of ['player', 'streamer'] as const) {
+  test.describe(`/${view} New Year's countdown`, () => {
+    test.use({ timezoneId: 'America/New_York' });
+
+    test.beforeEach(async ({ page }) => {
+      await blockExternalNetwork(page);
+      // 23:59:45 on New Year's Eve, New York time.
+      await page.clock.install({ time: new Date('2026-12-31T23:59:45-05:00') });
+    });
+
+    const useNewYear = (page: import('@playwright/test').Page) =>
+      page.addInitScript((v) => {
+        localStorage.setItem(`wosPlusTheme:${v}`, 'new-year');
+      }, view);
+
+    test('counts down the last ten seconds full screen, then cheers', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await useNewYear(page);
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');
+
+      await expect.poll(async () => (await countdown(page))?.display).toBe('none');
+
+      await page.clock.runFor(5_000);
+      await expect.poll(() => countdown(page)).toEqual({
+        text: '10',
+        display: 'flex',
+        position: 'fixed',
+        pointerEvents: 'none',
+        ariaHidden: 'true',
+        animation: expect.stringMatching(/^ny-countdown-pop-(odd|even)$/) as unknown as string,
+      });
+
+      await page.clock.runFor(9_000);
+      await expect.poll(async () => (await countdown(page))?.text).toBe('1');
+
+      await page.clock.runFor(1_000);
+      await expect.poll(async () => (await countdown(page))?.text).toBe('Happy New Year!');
+
+      await page.clock.runFor(6_000);
+      await expect.poll(async () => (await countdown(page))?.display).toBe('none');
+    });
+
+    test('fades the numbers instead of zooming them under reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await useNewYear(page);
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+
+      await page.clock.runFor(7_000);
+      await expect.poll(async () => (await countdown(page))?.text).toBe('8');
+      expect((await countdown(page))?.animation).toBe('ny-countdown-fade');
+    });
+
+    test('is not shown under another theme', async ({ page }) => {
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await page.clock.runFor(7_000);
+      expect((await countdown(page))?.display).toBe('none');
+    });
+  });
+}

@@ -513,6 +513,21 @@ word from what that player typed in chat.
   hand stepping once a second is telling the time rather than animating. No
   other theme shows it.
 
+### Scenario: the New Year's theme counts down to midnight
+
+- **Given** the view is showing the New Year's theme
+- **When** the viewer's own local clock reaches ten seconds before midnight
+- **Then** big numbers count down from 10 to 1 in the middle of the screen,
+  one each second, each one popping in large over the whole view
+- **And** at midnight "Happy New Year!" takes their place for the first six
+  seconds of the new year, then the screen is back to normal
+
+  The countdown follows the same clock as the corner clock, so it happens at
+  each viewer's own midnight. It is decoration: screen readers skip it and it
+  ignores the pointer, so the game underneath keeps working. When the
+  visitor's system asks for reduced motion, the numbers fade in and out in
+  place instead of popping. No other theme shows it.
+
 ### Scenario: the game ends
 
 - **Given** the channel's run comes to an end
