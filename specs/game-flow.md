@@ -500,6 +500,19 @@ word from what that player typed in chat.
   on, and when the visitor's system asks for reduced motion they fade in and
   out in place instead of bursting.
 
+### Scenario: the New Year's clock tells the real time
+
+- **Given** the view is showing the New Year's theme
+- **Then** the clock in the top-left corner shows the viewer's own local time,
+  on a 12-hour face
+- **And** its second hand ticks forward once a second, with the minute and hour
+  hands creeping along with it, so at midnight every hand points straight up
+
+  The clock is decoration: screen readers skip it, it ignores the pointer, and
+  it keeps ticking when the visitor's system asks for reduced motion, since a
+  hand stepping once a second is telling the time rather than animating. No
+  other theme shows it.
+
 ### Scenario: the game ends
 
 - **Given** the channel's run comes to an end
