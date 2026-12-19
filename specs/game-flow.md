@@ -516,11 +516,12 @@ word from what that player typed in chat.
 ### Scenario: the New Year's theme counts down to midnight
 
 - **Given** the view is showing the New Year's theme
-- **When** the viewer's own local clock reaches ten seconds before midnight
+- **When** the viewer's own local clock reaches ten seconds before midnight on December 31
 - **Then** big numbers count down from 10 to 1 in the middle of the screen,
   one each second, each one popping in large over the whole view
 - **And** at midnight "Happy New Year!" takes their place for the first six
   seconds of the new year, then the screen is back to normal
+- **And** on other nights the overlay stays hidden and the corner clock keeps ticking
 
   The countdown follows the same clock as the corner clock, so it happens at
   each viewer's own midnight. It is decoration: screen readers skip it and it
