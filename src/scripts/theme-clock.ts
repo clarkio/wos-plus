@@ -40,15 +40,17 @@ const NEW_YEAR_CHEER_SECONDS = 6;
 /**
  * What the midnight countdown shows at `now`, in the viewer's local time
  * (specs/game-flow.md § "the New Year's theme counts down to midnight"):
- * "10" … "1" over the last ten seconds before midnight, "Happy New Year!"
- * for the first few seconds after it, and nothing the rest of the time.
+ * "10" … "1" over the last ten seconds of Dec 31, "Happy New Year!"
+ * for the first few seconds of Jan 1, and nothing the rest of the time.
  */
 export function midnightCountdown(now: Date): string | null {
   const seconds = now.getSeconds();
-  if (now.getHours() === 23 && now.getMinutes() === 59 && seconds >= 50) {
+  const month = now.getMonth();
+  const day = now.getDate();
+  if (month === 11 && day === 31 && now.getHours() === 23 && now.getMinutes() === 59 && seconds >= 50) {
     return String(60 - seconds);
   }
-  if (now.getHours() === 0 && now.getMinutes() === 0 && seconds < NEW_YEAR_CHEER_SECONDS) {
+  if (month === 0 && day === 1 && now.getHours() === 0 && now.getMinutes() === 0 && seconds < NEW_YEAR_CHEER_SECONDS) {
     return 'Happy New Year!';
   }
   return null;
