@@ -557,6 +557,22 @@ for (const view of ['player', 'streamer'] as const) {
       await expect.poll(async () => (await countdown(page))?.display).toBe('none');
     });
 
+    test('keeps the clock ticking but the overlay hidden at an ordinary midnight', async ({ page }) => {
+      await page.clock.pauseAt(new Date('2027-01-01T23:59:45-05:00'));
+      await useNewYear(page);
+      await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');
+      await expect.poll(async () => (await clockHands(page))?.second).toBe('270deg');
+
+      await page.clock.runFor(5_000);
+      await expect.poll(async () => (await clockHands(page))?.second).toBe('300deg');
+      expect(await countdown(page)).toMatchObject({ text: '', display: 'none' });
+
+      await page.clock.runFor(10_000);
+      await expect.poll(async () => (await clockHands(page))?.second).toBe('0deg');
+      expect(await countdown(page)).toMatchObject({ text: '', display: 'none' });
+    });
+
     test('fades the numbers instead of zooming them under reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await useNewYear(page);

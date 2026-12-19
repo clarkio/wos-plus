@@ -106,15 +106,20 @@ describe('midnightCountdown', () => {
   });
 
   it.each([
-    [0, 0],
-    [0, 5],
-  ])('cheers "Happy New Year!" at 00:00:%i and for the first six seconds of the year', (m, s) => {
-    expect(midnightCountdown(at(0, m, s))).toBe('Happy New Year!');
+    0, 5,
+  ])('cheers "Happy New Year!" at 00:00:%i on Jan 1', (s) => {
+    expect(midnightCountdown(new Date(2027, 0, 1, 0, 0, s))).toBe('Happy New Year!');
   });
 
   it.each([
     ['23:59:49', at(23, 59, 49, 999)],
-    ['00:00:06', at(0, 0, 6)],
+    ['Jan 1 at 00:00:06', new Date(2027, 0, 1, 0, 0, 6)],
+    ['Dec 30 at 23:59:50', new Date(2026, 11, 30, 23, 59, 50)],
+    ['Dec 31 at 00:00:00', at(0, 0, 0)],
+    ['Oct 31 at 23:59:50', new Date(2026, 9, 31, 23, 59, 50)],
+    ['Feb 1 at 00:00:00', new Date(2027, 1, 1, 0, 0, 0)],
+    ['Jan 1 at 23:59:59', new Date(2027, 0, 1, 23, 59, 59)],
+    ['Jan 2 at 00:00:05', new Date(2027, 0, 2, 0, 0, 5)],
     ['23:58:55', at(23, 58, 55)],
     ['12:00:00', at(12, 0, 0)],
     ['11:59:55', at(11, 59, 55)],
