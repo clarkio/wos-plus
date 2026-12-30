@@ -16,11 +16,16 @@ export const BOT_AUTH_URL = 'https://wos-plus-bot.onrender.com/auth';
 
 const LOGIN_PLACEHOLDER = '<your Twitch username>';
 
-/** The message a streamer posts in #wos-plus to ask for beta access. */
+/**
+ * The message a streamer posts in #wos-plus to ask for beta access.
+ *
+ * The channel is a full `https://` link because Discord leaves a bare
+ * `twitch.tv/name` as plain text, which can't be clicked to review the channel.
+ */
 export function buildAccessRequestMessage(login: string | null): string {
   return (
     "@clarkio Hi! I'd like to try the WoS+ Bot beta on my channel: " +
-    `twitch.tv/${login ?? LOGIN_PLACEHOLDER}`
+    `https://twitch.tv/${login ?? LOGIN_PLACEHOLDER}`
   );
 }
 
