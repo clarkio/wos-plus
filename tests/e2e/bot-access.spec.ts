@@ -54,7 +54,7 @@ test('/bot/access lists the steps and pre-fills the request from ?user=', async 
   await expect(page.locator('[data-access-login]')).toHaveValue('somestreamer');
   await expect(page.locator('[data-access-message]')).toContainText('@clarkio');
   await expect(page.locator('[data-access-message]')).toContainText(
-    'twitch.tv/somestreamer',
+    'https://twitch.tv/somestreamer',
   );
 });
 
