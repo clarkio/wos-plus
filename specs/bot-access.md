@@ -59,6 +59,10 @@ streamer tries and after they are refused.
 - **Then** the page shows a ready-to-post message that tags @clarkio, says
   they would like to try the chatbot beta, and names their Twitch channel
 
+  The channel is written as a full link, starting with `https://`, because
+  Discord shows a bare `twitch.tv/name` as plain text. The maintainer can then
+  open the channel from the request with one click to review it.
+
 ### Scenario: an unusable username leaves a placeholder
 
 - **Given** a streamer on the request-access page

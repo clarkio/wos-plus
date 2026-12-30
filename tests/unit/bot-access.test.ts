@@ -31,6 +31,19 @@ describe('buildAccessRequestMessage', () => {
     expect(message).toContain('twitch.tv/somestreamer');
   });
 
+  // Discord only turns text into a link when it starts with http(s)://. A bare
+  // `twitch.tv/name` shows as plain text, which the maintainer can't click.
+  it('writes the channel as a full link, so Discord makes it clickable', () => {
+    const message = buildAccessRequestMessage('some_streamer');
+    expect(message.endsWith(' https://twitch.tv/some_streamer')).toBe(true);
+  });
+
+  it('keeps the full link when the streamer fills in the placeholder by hand', () => {
+    expect(
+      buildAccessRequestMessage(null).endsWith(' https://twitch.tv/<your Twitch username>'),
+    ).toBe(true);
+  });
+
   it('leaves a visible placeholder when the login is not known yet', () => {
     const message = buildAccessRequestMessage(null);
     expect(message.startsWith('@clarkio ')).toBe(true);
