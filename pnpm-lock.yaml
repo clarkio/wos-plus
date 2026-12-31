@@ -40,7 +40,7 @@ importers:
         specifier: 0.9.9
         version: 0.9.9(prettier@3.9.6)(typescript@6.0.3)
       '@cloudflare/vite-plugin':
-        specifier: ^2.2.3
+        specifier: 2.2.3
         version: 2.2.3(@types/node@26.1.1)(vite@8.4.4(@types/node@26.1.1)(esbuild@0.28.2)(yaml@2.9.1))(workerd@1.20261217.1)
       '@eslint/js':
         specifier: 9.39.5

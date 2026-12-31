@@ -26,6 +26,8 @@ export default defineConfig({
 		env: {
 			CF_VERSION_METADATA: bindings.versionMetadata(),
 			ASSETS: bindings.assets(),
+			SUPABASE_URL: bindings.secret(),
+			SUPABASE_KEY: bindings.secret(),
 		},
 	},
 });

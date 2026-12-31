@@ -53,8 +53,8 @@ pnpm run preview
 ```
 
 ### Environment Setup
-- No `.env` file needed for local development
-- Production environment variables are configured in Cloudflare Pages dashboard
+- For local Worker development, copy `.dev.vars.example` to `.dev.vars` and fill in the Supabase values
+- Production `SUPABASE_URL` and `SUPABASE_KEY` secrets are configured in Cloudflare Workers settings
 - Database scripts require `SUPABASE_URL` and `SUPABASE_KEY` environment variables
 
 ## Architecture
