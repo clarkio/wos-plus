@@ -16,7 +16,7 @@ import {
  * thing on a developer's machine, in CI, and in an offline sandbox.
  *
  * They live in the unit stream rather than tests/e2e/ because they need no
- * browser and no `wrangler dev` — and because tests/e2e/** is excluded from
+ * browser and no `astro preview` — and because tests/e2e/** is excluded from
  * Vitest (those specs use @playwright/test's own `test`/`expect`).
  */
 describe('E2E network policy: blocked hosts', () => {

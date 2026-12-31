@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
  * Thin E2E smoke layer (AGENTIC-TESTING-PLAN.md Phase 6 / issue #152).
  *
  * Deliberately narrow: it exercises the real Cloudflare Workers runtime via
- * `wrangler dev` against a production build, which unit and acceptance tests
+ * `astro preview` against a production build, which unit and acceptance tests
  * structurally cannot — `prerender = false` / `locals.runtime.env`
  * misconfigurations only show up here. Everything WoS/Twitch-live-service
  * shaped stays out of scope; the worker/fixture tests already cover that
@@ -19,8 +19,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
 
   use: {
-    // 127.0.0.1, not localhost: wrangler dev only binds IPv4, and some
-    // sandboxes resolve "localhost" to ::1 first, which then hangs.
+    // Bind to IPv4 explicitly so some sandboxes do not resolve localhost to
+    // ::1 first and hang.
     baseURL: 'http://127.0.0.1:8788',
     trace: 'on-first-retry',
   },
@@ -47,7 +47,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'pnpm run build && pnpm exec wrangler dev --port 8788 --ip 127.0.0.1 --show-interactive-dev-session=false',
+    command: 'pnpm run build && ASTRO_PREVIEW_BACKGROUND=0 pnpm exec astro preview --host 127.0.0.1 --port 8788',
     url: 'http://127.0.0.1:8788/api/health',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

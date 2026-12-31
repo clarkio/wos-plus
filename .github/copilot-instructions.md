@@ -48,7 +48,7 @@ pnpm run dev
 # Build for production (outputs to ./dist)
 pnpm run build
 
-# Preview production build locally (requires wrangler)
+# Preview production build locally
 pnpm run preview
 ```
 

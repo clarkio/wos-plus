@@ -32,7 +32,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Install Playwright's Chromium
         run: pnpm exec playwright install --with-deps chromium
-      # Builds and starts `wrangler dev` itself via playwright.config.ts's
+      # Builds and starts Astro's Cloudflare preview runtime via playwright.config.ts's
       # `webServer`. No Supabase secrets are provisioned here, so /player and
       # /streamer's dictionary/channel-stats fetches are expected to fail
       # gracefully — tests/e2e/e2e-harness.ts's collectUnexpectedFailures

@@ -15,6 +15,7 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       '.astro/**',
+      '.cloudflare/**',
       '.wrangler/**',
       'coverage/**',
       'node_modules/**',
