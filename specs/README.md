@@ -97,9 +97,10 @@ These words mean the same thing everywhere in this directory.
 
 ### Which channels have the chatbot
 
-Whether a channel has the chatbot is **granted, not detected**. Today the
-maintainer turns it on for a channel by hand; in future it is intended to become
-a paid feature that a streamer opts into.
+Whether a channel has the chatbot is **granted, not detected**. During the
+invite-only beta the maintainer turns it on for a channel by hand. Once paid
+Membership starts, it comes with a Membership: a streamer whose Membership is
+Suspended no longer has it (see [channel-stats.md](channel-stats.md)).
 
 Either way it is a deliberate, long-lived property of the channel. It does not
 come and go by itself, and nothing that happens during a stream changes it.
