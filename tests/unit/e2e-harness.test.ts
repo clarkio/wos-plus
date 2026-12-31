@@ -23,6 +23,7 @@ describe('E2E network policy: blocked hosts', () => {
   it.each([
     ['Google Fonts stylesheet', 'https://fonts.googleapis.com/css2?family=X'],
     ['Google Fonts file', 'https://fonts.gstatic.com/s/x.woff2'],
+    ['Sentry browser telemetry', 'https://o4511236000186368.ingest.us.sentry.io/api/envelope/'],
     ["Twitch's GQL lookup", 'https://gql.twitch.tv/gql'],
     ['the WoS mirror board', 'https://wos.gg/r/4fdfc856-0328-4384-a882-8377dcb5a4f6'],
   ])('blocks %s', (_label, url) => {
@@ -47,6 +48,7 @@ describe('E2E network policy: expected failures', () => {
   it.each([
     ['the WoS mirror board', 'https://wos.gg/r/4fdfc856-0328-4384-a882-8377dcb5a4f6'],
     ['Google Fonts', 'https://fonts.googleapis.com/css2?family=X'],
+    ['Sentry browser telemetry', 'https://o4511236000186368.ingest.us.sentry.io/api/envelope/'],
     ["Twitch's GQL lookup", 'https://gql.twitch.tv/gql'],
     ['the words route', 'http://127.0.0.1:8788/api/words'],
     ['a channel-stats route', 'http://127.0.0.1:8788/api/channel-stats/clarkio'],
