@@ -14,6 +14,10 @@ import type { Page } from '@playwright/test';
 // - Google Fonts: the base page loads it as a render-blocking stylesheet.
 //   Aborting it keeps navigation fast and deterministic; it has no bearing on
 //   whether WoS+ itself works.
+// - Sentry ingest: browser error reporting sends envelopes to an
+//   organization-specific `*.ingest.us.sentry.io` host. CI has no reason to
+//   send telemetry to the live project, and a failed request should not make
+//   an otherwise healthy page fail its smoke test.
 // - wos.gg: the Words on Stream mirror. Both views set the board iframe's
 //   `src` straight to the mirror URL (loadBoardIframeIfVisible), so every
 //   test that supplies a valid `mirrorUrl` makes the browser fetch a real
@@ -27,6 +31,7 @@ import type { Page } from '@playwright/test';
 // request would make it surface as an *unexpected* failure and fail every
 // smoke test.
 const BLOCKED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'wos.gg'];
+const BLOCKED_SENTRY_INGEST_SUFFIX = '.ingest.us.sentry.io';
 
 // Twitch's own unofficial GQL lookup (src/scripts/twitch-channel.ts),
 // exercised by the settings dialog's Save flow. `twitchChannelExists`
@@ -53,7 +58,11 @@ const BLOCKED_WOS_SOCKET_HOST = 'wos2.gartic.es';
  * whether the harness blocks it or not.
  */
 export function isBlockedRequestUrl(url: URL): boolean {
-  return BLOCKED_HOSTS.includes(url.hostname) || url.href === BLOCKED_TWITCH_GQL;
+  return (
+    BLOCKED_HOSTS.includes(url.hostname) ||
+    url.hostname.endsWith(BLOCKED_SENTRY_INGEST_SUFFIX) ||
+    url.href === BLOCKED_TWITCH_GQL
+  );
 }
 
 /**
@@ -109,6 +118,7 @@ export const isKnownExpectedFailureUrl = (rawUrl: string): boolean => {
 
   return (
     BLOCKED_HOSTS.includes(parsed.hostname) ||
+    parsed.hostname.endsWith(BLOCKED_SENTRY_INGEST_SUFFIX) ||
     rawUrl === BLOCKED_TWITCH_GQL ||
     EXPECTED_EXACT_PATHS.includes(parsed.pathname) ||
     EXPECTED_PATH_PREFIXES.some((prefix) => parsed.pathname.startsWith(prefix))
