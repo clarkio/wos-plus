@@ -7,7 +7,7 @@ const MIRROR_URL = 'https://wos.gg/r/4fdfc856-0328-4384-a882-8377dcb5a4f6';
  * Thin E2E smoke layer (AGENTIC-TESTING-PLAN.md Phase 6 / issue #152).
  *
  * Runs against a production build through the real Cloudflare Workers
- * runtime (`wrangler dev`, see playwright.config.ts's `webServer`) — the one
+ * runtime (`astro preview`, see playwright.config.ts's `webServer`) — the one
  * layer that catches `prerender = false` / `locals.runtime.env`
  * misconfigurations that unit and acceptance tests structurally cannot see,
  * because they never invoke a route through an actual Workers runtime.

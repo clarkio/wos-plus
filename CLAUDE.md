@@ -19,7 +19,7 @@ them to be repeated here.
 
 **WoS+** is a real-time enhancement tool for the Twitch game "Words on Stream".
 It ships two views — a **player view** and an OBS-ready **streamer view** — built
-with **Astro + TypeScript** and deployed to **Cloudflare Pages/Workers**.
+with **Astro + TypeScript** and deployed to **Cloudflare Workers**.
 
 The shape you need to know before touching code:
 
@@ -36,7 +36,7 @@ The shape you need to know before touching code:
 | API routes | `src/pages/api/**` | Must `export const prerender = false`; env via `locals.runtime.env`; CORS via `src/lib/cors.ts` |
 | Shared helpers | `src/lib/**` | Board validation in `board-utils.ts`; API responses in `api-utils.ts`; Supabase clients in `supabase.ts`; CORS in `cors.ts` |
 | Tests | `tests/unit/`, `tests/acceptance/`, `tests/property/` | Vitest 4 + happy-dom; setup in `tests/setup.ts`. Two streams — see §7 |
-| E2E smoke | `tests/e2e/` | Playwright, against a real `wrangler dev` runtime. Separate from Vitest — see §9 |
+| E2E smoke | `tests/e2e/` | Playwright, against Astro's Cloudflare `astro preview` runtime. Separate from Vitest — see §9 |
 | Behavioural contract | `specs/` | Human-owned. Acceptance tests cite it; open questions indexed in [specs/README.md](specs/README.md) |
 | **Where the quality plan stands** | [AGENTIC-TESTING-PLAN.md § Where this stands](AGENTIC-TESTING-PLAN.md) | Phase-by-phase status, what to do next, and the 13-issue behaviour backlog. **Start here if picking the work up cold.** |
 
@@ -368,7 +368,7 @@ notices — AGENTIC-TESTING-PLAN.md Phase 5 / issue #154.
 
 The last layer of the Testing Trophy (AGENTIC-TESTING-PLAN.md Phase 6 /
 issue #152): a handful of Playwright tests against a real production build
-running under `wrangler dev` — the only layer that catches `prerender =
+running under Astro's Cloudflare preview runtime — the only layer that catches `prerender =
 false` / `locals.runtime.env` misconfigurations, since unit and acceptance
 tests invoke route handlers directly and never touch an actual Workers
 runtime.
@@ -472,7 +472,7 @@ runtime.
   behavior, not Supabase-backed data.
 - **Browser**: `@playwright/test` 1.62.1, exact-pinned. `playwright.config.ts`
   uses `127.0.0.1` rather than `localhost` for `baseURL` and the `webServer`
-  health-check URL — `wrangler dev` only binds IPv4, and some sandboxes
+  health-check URL — bind to IPv4 because some sandboxes
   resolve `localhost` to `::1` first, which hangs. Locally, set
   `PLAYWRIGHT_CHROMIUM_PATH` to reuse a preinstalled Chromium instead of
   downloading one (this also gates `--no-sandbox`, needed only when Chromium

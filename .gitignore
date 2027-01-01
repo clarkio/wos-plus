@@ -158,3 +158,7 @@ reports/
 # as a workflow artifact on failure instead of committing it.
 playwright-report/
 test-results/
+
+.dev.vars*
+!.dev.vars.example
+.cloudflare/

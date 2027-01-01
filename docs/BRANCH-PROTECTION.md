@@ -36,7 +36,7 @@ exists today; tick the others as their phases land.
 | `build` | `tests.yml` | `build` | **available now** — runs install → check → lint → acceptance → test+coverage → build |
 | `analyze` | `codeql.yml` | `analyze` | **available now**, landed with #153 — CodeQL, `javascript-typescript`, on PRs/push to `main`/weekly schedule |
 | `dependency-review` | `dependency-review.yml` | `dependency-review` | **available now**, landed with #153 — fails on high-severity advisories in a PR's dependency diff |
-| `e2e` | `e2e.yml` | `e2e` | **available now**, landed with #152 — thin Playwright smoke suite against a real `wrangler dev` runtime, on PRs/push to `main` |
+| `e2e` | `e2e.yml` | `e2e` | **available now**, landed with #152 — thin Playwright smoke suite against Astro's Cloudflare preview runtime, on PRs/push to `main` |
 | acceptance stream | `tests.yml` | `build`, step "Run acceptance tests" | **landed with #151** as a separate *step*, not a separate job — see below |
 
 `security.yml`'s two jobs (`gitleaks`, `pnpm-audit`), also landed with #153, are
@@ -155,14 +155,14 @@ every event lands in one undifferentiated bucket.
 What is needed:
 
 1. Pass `release` to both `Sentry.init()` calls, reading a build-time value.
-2. Source that value from the commit SHA. On Cloudflare Pages that is
-   `CF_PAGES_COMMIT_SHA`, exposed to the build; in Astro it has to be surfaced
-   through `import.meta.env` (a `PUBLIC_`-prefixed variable for the client
-   config, since the client bundle cannot read arbitrary build env).
+2. Source that value from the commit SHA and surface it through
+   `import.meta.env` (a `PUBLIC_`-prefixed variable for the client config,
+   since the client bundle cannot read arbitrary build env). The Workers build
+   pipeline must provide the commit SHA.
 3. Optionally add `environment` so preview deploys are separable from
    production.
 
 This is deliberately left as a documented change rather than a blind
-implementation — it needs verification against an actual Cloudflare Pages build,
-which cannot be done from a sandbox. Confirm the variable is populated in the
-build environment before relying on it.
+implementation — it needs verification against an actual Cloudflare Workers
+build. Confirm the variable is populated in the build environment before
+relying on it.
