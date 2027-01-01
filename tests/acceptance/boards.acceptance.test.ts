@@ -847,6 +847,34 @@ describe('specs/boards.md — Repairing a board that was stored with repeated wo
     });
   });
 
+  describe('Scenario: a repair containing words that cannot be on the board', () => {
+    // Given the stored board `CAUTION` is broken
+    // And a repair in which some slot's word cannot be spelled from `CAUTION`
+    // When the repair is offered
+    // Then it is rejected and nothing is changed
+
+    it('rejects the repair and leaves the stored board untouched', async () => {
+      // Only the read handler is registered, so an update would be recorded by
+      // the catch-all and fail this test.
+      server.use(supabaseSuccess('boards', storedBoard({ slots: REDUNDANT_SLOTS }), { once: true }));
+
+      const response = await invokeRoute(PUT, {
+        method: 'PUT',
+        url: '/api/boards/CAUTION',
+        params: { id: 'CAUTION' },
+        json: { slots: [slot('visit my channel'), slot('ACTOR'), slot('CAUTION')] },
+      });
+
+      expect(response.status).toBe(400);
+      expect(await readJson(response)).toEqual({
+        error: 'Impossible words in board slots',
+        message: 'Board CAUTION was not updated: 2 of its words cannot be made from its letters.',
+        code: 'INVALID_WORDS',
+      });
+      expect(unhandledNetworkRequests()).toEqual([]);
+    });
+  });
+
   describe('Scenario: a repair with no slots', () => {
     // Given a repair for `CAUTION` that carries an empty list of slots
     // When the repair is offered
@@ -1892,6 +1920,75 @@ describe('specs/boards.md — Saving a board directly', () => {
       expect(lookup.status).toBe(400);
       expect(await readJson<{ error: string }>(lookup)).toMatchObject({
         error: 'Invalid board ID format. Only letters are allowed.',
+      });
+    });
+  });
+
+  describe('Scenario: a board offered for saving with words that cannot be on it', () => {
+    // Given a board `CAUTION` is offered for saving in which some slot's word
+    //       cannot be spelled from the letters of `CAUTION`
+    // When the save is attempted
+    // Then the board is rejected, and nothing is saved
+
+    it.each([
+      ['a word with a letter the big word lacks', 'ACTOR'],
+      ['a word using a letter more often than the big word has it', 'TATTOO'],
+      ['a sentence', 'visit my channel'],
+      ['a link', 'https://example.com'],
+      ['a word with a symbol in it', 'ACT!'],
+    ])('rejects %s, and saves nothing', async (_label, word) => {
+      const response = await invokeRoute(POST, {
+        method: 'POST',
+        url: '/api/boards',
+        json: { id: 'CAUTION', slots: [slot(word), slot('CAUTION')], language_code: 'en' },
+      });
+
+      expect(response.status).toBe(400);
+      expect(await readJson(response)).toEqual({
+        error: 'Impossible words in board slots',
+        message: 'Board CAUTION was not saved: 1 of its words cannot be made from its letters.',
+        code: 'INVALID_WORDS',
+      });
+      expect(unhandledNetworkRequests()).toEqual([]);
+    });
+  });
+
+  describe('Scenario: a board offered for saving with details WoS+ does not record', () => {
+    // Given a board is offered for saving that carries anything besides its
+    //       name, slots, channel, language and capture time
+    // When the board is saved
+    // Then only those five are recorded
+
+    it('records the known details and nothing else', async () => {
+      const insert = requestRecorder();
+      server.use(supabaseSuccess('boards', [storedBoard()], {
+        method: 'post',
+        once: true,
+        onRequest: insert.onRequest,
+      }));
+
+      const response = await invokeRoute(POST, {
+        method: 'POST',
+        url: '/api/boards',
+        json: {
+          id: 'c a u t i o n',
+          slots: CLEAN_SLOTS,
+          language_code: 'en',
+          twitch_channel: 'clarkio',
+          created_at: '2027-01-01T12:00:00.000Z',
+          updated_at: '1999-01-01T00:00:00.000Z',
+          some_other_column: 'anything',
+        },
+      });
+
+      expect(response.status).toBe(200);
+      expect(insert.captured.body).toEqual({
+        // Filed under the tidied name, the one every lookup asks for.
+        id: 'CAUTION',
+        slots: CLEAN_SLOTS,
+        language_code: 'en',
+        twitch_channel: 'clarkio',
+        created_at: '2027-01-01T12:00:00.000Z',
       });
     });
   });

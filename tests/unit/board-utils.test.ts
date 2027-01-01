@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { coerceSlots, findInvalidWords, findRedundantWords, hasInvalidWords, hasRedundantWords, isWellFormedSlot, normalizeLanguageCode, normalizeTwitchChannel, validateBoardName, wosLanguageIdToCode } from '@/lib/board-utils';
+import { buildBoardInsert, coerceSlots, findInvalidWords, findRedundantWords, hasInvalidWords, hasRedundantWords, isWellFormedSlot, normalizeLanguageCode, normalizeTwitchChannel, validateBoardName, wosLanguageIdToCode } from '@/lib/board-utils';
 
 /**
  * Unit tests for board-utils.ts module (issue #119)
@@ -306,6 +306,20 @@ describe('board-utils module', () => {
       expect(validateBoardName(undefined)).toEqual({ error: 'Board ID is required' });
       expect(validateBoardName('')).toEqual({ error: 'Board ID is required' });
       expect(validateBoardName(42)).toEqual({ error: 'Board ID is required' });
+    });
+  });
+
+  describe('buildBoardInsert', () => {
+    const slots = [{ letters: ['A'], word: 'A' }];
+
+    it('leaves the name out when the capture had none', () => {
+      expect(buildBoardInsert({ slots }, undefined, 'en')).toEqual({ slots, language_code: 'en' });
+    });
+
+    it('leaves out a channel or capture time it cannot use', () => {
+      const body = { slots, twitch_channel: 'not a channel', created_at: 12345 };
+
+      expect(buildBoardInsert(body, 'CAUTION', 'fr')).toEqual({ id: 'CAUTION', slots, language_code: 'fr' });
     });
   });
 

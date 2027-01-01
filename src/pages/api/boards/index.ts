@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { jsonResponse } from '../../../lib/api-utils';
-import { findRedundantWords, isWellFormedSlot, normalizeLanguageCode, normalizeTwitchChannel, validateBoardName } from '../../../lib/board-utils';
+import { buildBoardInsert, findInvalidWords, findRedundantWords, isWellFormedSlot, normalizeLanguageCode, validateBoardName } from '../../../lib/board-utils';
 import { createCorsPreflightResponse } from '../../../lib/cors';
 import { getSupabaseClient } from '../../../lib/supabase';
 
@@ -46,6 +46,7 @@ export const POST: APIRoute = async ({ request }) => {
   // Only checked when a name was actually offered — a completely nameless
   // capture is a different failure (the archive's own not-null constraint,
   // or another guard below), not a bad name.
+  let cleanId: string | undefined;
   if (body?.id !== undefined) {
     const nameValidation = validateBoardName(body.id);
     if ('error' in nameValidation) {
@@ -55,6 +56,7 @@ export const POST: APIRoute = async ({ request }) => {
         code: 'INVALID_BOARD_ID',
       }, request, ALLOWED_METHODS, 400);
     }
+    cleanId = nameValidation.cleanId;
   }
 
   // Guard (issue #119): reject boards whose slots contain the same word more
@@ -66,18 +68,6 @@ export const POST: APIRoute = async ({ request }) => {
       message: `Board ${body?.id || 'ID'} contains redundant words: ${redundantWords.join(', ')}.`,
       code: 'REDUNDANT_WORDS',
     }, request, ALLOWED_METHODS, 400);
-  }
-
-  // The twitch channel is informational metadata: store the normalized value
-  // when it's a valid channel name, otherwise drop it rather than failing the
-  // save.
-  if ('twitch_channel' in (body ?? {})) {
-    const cleanTwitchChannel = normalizeTwitchChannel(body.twitch_channel);
-    if (cleanTwitchChannel) {
-      body.twitch_channel = cleanTwitchChannel;
-    } else {
-      delete body.twitch_channel;
-    }
   }
 
   // Unlike the channel, the word language is not informational (issue #161):
@@ -92,7 +82,6 @@ export const POST: APIRoute = async ({ request }) => {
       code: 'INVALID_LANGUAGE',
     }, request, ALLOWED_METHODS, 400);
   }
-  body.language_code = cleanLanguageCode;
 
   // Guard (issue #162): the save path must apply the same slot-shape rule the
   // repair path already enforces (PUT /api/boards/[id]) — every slot needs a
@@ -107,11 +96,22 @@ export const POST: APIRoute = async ({ request }) => {
     }, request, ALLOWED_METHODS, 400);
   }
 
+  // Guard: every word must be spellable from the board's own big word, the same
+  // rule that makes a stored board "broken" (specs/boards.md § Repairing).
+  const invalidWords = cleanId === undefined ? [] : findInvalidWords(body.slots, cleanId);
+  if (invalidWords.length > 0) {
+    return jsonResponse({
+      error: 'Impossible words in board slots',
+      message: `Board ${cleanId} was not saved: ${invalidWords.length} of its words cannot be made from its letters.`,
+      code: 'INVALID_WORDS',
+    }, request, ALLOWED_METHODS, 400);
+  }
+
   try {
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('boards')
-      .insert(body)
+      .insert(buildBoardInsert(body, cleanId, cleanLanguageCode))
       .select();
 
     if (error) {

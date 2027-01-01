@@ -190,3 +190,26 @@ export function normalizeLanguageCode(code: unknown): string | null {
 export function normalizeTwitchChannel(channel: unknown): string | null {
   return normalizeTwitchLogin(channel);
 }
+
+/**
+ * The archive row for a board offered to `POST /api/boards`, built field by
+ * field, so the archive only ever receives the details WoS+ records.
+ *
+ * The channel is informational, so an invalid one is left out rather than
+ * failing the save. `id` is left out only for a nameless capture, which the
+ * archive's own not-null rule rejects.
+ */
+export function buildBoardInsert(
+  body: { slots: unknown; twitch_channel?: unknown; created_at?: unknown },
+  cleanId: string | undefined,
+  languageCode: string,
+): Record<string, unknown> {
+  const twitchChannel = normalizeTwitchChannel(body.twitch_channel);
+  return {
+    ...(cleanId === undefined ? {} : { id: cleanId }),
+    slots: body.slots,
+    ...(typeof body.created_at === 'string' ? { created_at: body.created_at } : {}),
+    language_code: languageCode,
+    ...(twitchChannel === null ? {} : { twitch_channel: twitchChannel }),
+  };
+}
