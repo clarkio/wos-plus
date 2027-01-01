@@ -9,7 +9,7 @@
 
 It also hosts the WoS+ Bot pages: [bot.astro](../src/pages/bot.astro), [bot/setup.astro](../src/pages/bot/setup.astro), [bot/access.astro](../src/pages/bot/access.astro) (how to request the invite-only beta; the bot's refusal page links to `/bot/access?user=<login>` once wos-plus-bot#103 ships), and [bot/commands.astro](../src/pages/bot/commands.astro) — the full chat command reference the bot's `!help` reply links to. Its data is hand-copied from the `clarkio/wos-plus-bot` command handlers into [src/data/bot-commands.ts](../src/data/bot-commands.ts); update it whenever a bot command changes.
 
-Built with **Astro 7 + TypeScript**, deployed to **Cloudflare Pages** with Workers for serverless API routes.
+Built with **Astro 7 + TypeScript**, deployed to **Cloudflare Workers**.
 
 The authoritative versions are always in `package.json`, which **exact-pins**
 every dependency (`"astro": "7.5.2"`, not `"^7.5.2"`). Match that convention:
@@ -124,8 +124,8 @@ Level ends → logMissingWords() → findAllMissingWords(knownLetters, minLength
 ### Build and Development Commands
 ```bash
 pnpm run dev         # Astro dev server on http://localhost:4321
-pnpm run build       # Build for Cloudflare Pages (outputs to ./dist)
-pnpm run preview     # Build + Wrangler local preview (tests Workers)
+pnpm run build       # Build for Cloudflare Workers (outputs to ./dist)
+pnpm run preview     # Build + Astro Cloudflare local preview
 
 # Database scripts (require SUPABASE_URL and SUPABASE_KEY env vars)
 pnpm run db:fix-board-ids
@@ -219,10 +219,11 @@ the suite is green, verify end-to-end behavior by hand when touching those paths
 
 ### Environment Variables
 
-Required in **Cloudflare Pages dashboard** (not .env):
+Set the Supabase secrets in Cloudflare Workers settings. For local development, copy `.dev.vars.example` to `.dev.vars` and fill in the Supabase values.
 
 - `SUPABASE_URL`: Supabase project URL
 - `SUPABASE_KEY`: Supabase service key
+- `CORS_ALLOWED_ORIGINS`: optional comma-separated origin allow-list; leave blank to disable cross-origin access
 
 ## Project Conventions
 
@@ -325,7 +326,7 @@ See [LIST.todo](../LIST.todo) for active bugs. Critical scenarios:
 - **Query params are required**: Pages won't work without `mirrorUrl` and `twitchChannel` parameters
 - **ViewTransitions**: Always listen to both `DOMContentLoaded` AND `astro:page-load` events
 
-### Cloudflare Pages
+### Cloudflare Workers
 - **API routes need `prerender = false`**: All API routes in `src/pages/api/` must disable prerendering
 - **Environment access pattern**: Use `locals.runtime.env` not `process.env` in API routes
 - **Workers limitations**: Some Node.js APIs unavailable in Workers runtime

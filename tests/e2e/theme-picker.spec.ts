@@ -558,7 +558,7 @@ for (const view of ['player', 'streamer'] as const) {
     });
 
     test('keeps the clock ticking but the overlay hidden at an ordinary midnight', async ({ page }) => {
-      await page.clock.pauseAt(new Date('2027-01-01T23:59:45-05:00'));
+      await page.clock.install({ time: new Date('2027-01-01T23:59:45-05:00') });
       await useNewYear(page);
       await page.goto(`/${view}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'new-year');

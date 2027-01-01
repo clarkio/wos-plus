@@ -22,7 +22,7 @@
     "test:e2e": "playwright test",
     "generate-types": "CF_SEND_TELEMETRY=0 cf workers types",
     "deploy": "CF_SEND_TELEMETRY=0 cf deploy",
-    "deploy:preview": "CF_SEND_TELEMETRY=0 cf previews deploy"
+    "deploy:version": "CF_SEND_TELEMETRY=0 cf workers versions create"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.1",
