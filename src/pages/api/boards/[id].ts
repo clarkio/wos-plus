@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { jsonResponse } from '../../../lib/api-utils';
-import { findRedundantWords, hasInvalidWords, hasRedundantWords, isWellFormedSlot, normalizeLanguageCode, normalizeTwitchChannel, validateBoardName } from '../../../lib/board-utils';
+import { findInvalidWords, findRedundantWords, hasInvalidWords, hasRedundantWords, isWellFormedSlot, normalizeLanguageCode, normalizeTwitchChannel, validateBoardName } from '../../../lib/board-utils';
 import { createCorsPreflightResponse } from '../../../lib/cors';
 import { getSupabaseClient } from '../../../lib/supabase';
 
@@ -123,6 +123,17 @@ export const PUT: APIRoute = async ({ params, request }) => {
         message: `Board ${cleanId} is already sound; refusing to overwrite it.`,
         code: 'BOARD_UPDATE_NOT_ALLOWED',
       }, request, ALLOWED_METHODS, 409);
+    }
+
+    // A repair can only ever make a broken board good, so the words it brings
+    // must be spellable from the board's letters too — the save path's rule.
+    const invalidWords = findInvalidWords(slots, cleanId);
+    if (invalidWords.length > 0) {
+      return jsonResponse({
+        error: 'Impossible words in board slots',
+        message: `Board ${cleanId} was not updated: ${invalidWords.length} of its words cannot be made from its letters.`,
+        code: 'INVALID_WORDS',
+      }, request, ALLOWED_METHODS, 400);
     }
 
     // Also record (or back-fill) the channel the clean capture came from when

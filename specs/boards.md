@@ -290,6 +290,14 @@ presence means the stored copy is wrong.
 - **Then** it is rejected, nothing is changed, and the reason names the repeated
   words
 
+### Scenario: a repair containing words that cannot be on the board
+
+- **Given** the stored board `CAUTION` is broken
+- **And** a repair in which some slot's word cannot be spelled from the letters
+  of `CAUTION`
+- **When** the repair is offered
+- **Then** it is rejected and nothing is changed
+
 ### Scenario: a repair with no slots
 
 - **Given** a repair for `CAUTION` that carries an empty list of slots
@@ -379,6 +387,24 @@ must hold to the same rules as every other.
 > `isWellFormedSlot` check `PUT /api/boards/[id]` already applied on repair.
 > This also closes the completeness gap noted under "Capturing a board" above:
 > an unsolved slot (empty word) is exactly the shape this guard rejects.
+
+### Scenario: a board offered for saving with words that cannot be on it
+
+- **Given** a board `CAUTION` is offered for saving in which some slot's word
+  cannot be spelled from the letters of `CAUTION`
+- **When** the save is attempted
+- **Then** the board is rejected, and nothing is saved
+
+  This is the rule that already decides whether a stored board is broken (see
+  § Repairing a board that was stored badly), applied before the save instead of
+  after it.
+
+### Scenario: a board offered for saving with details WoS+ does not record
+
+- **Given** a board is offered for saving that carries anything besides its
+  name, slots, channel, language and capture time
+- **When** the board is saved
+- **Then** only those five are recorded
 
 ### Scenario: which word a board is filed under
 
