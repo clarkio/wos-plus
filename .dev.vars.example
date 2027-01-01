@@ -1,4 +1,2 @@
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_KEY=replace-with-your-supabase-key
-# Comma-only means no allowed origins. Replace with a comma-separated allow-list when needed.
-CORS_ALLOWED_ORIGINS=,

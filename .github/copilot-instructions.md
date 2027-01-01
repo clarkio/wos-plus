@@ -223,7 +223,7 @@ Set the Supabase secrets in Cloudflare Workers settings. For local development, 
 
 - `SUPABASE_URL`: Supabase project URL
 - `SUPABASE_KEY`: Supabase service key
-- `CORS_ALLOWED_ORIGINS`: comma-separated origin allow-list. Configure this Worker secret in Cloudflare; use `,` when no origins should be allowed.
+- `CORS_ALLOWED_ORIGINS`: optional comma-separated origin allow-list. Configure it as a non-secret Cloudflare Builds environment variable; leave it unset or empty to disable cross-origin access.
 
 ## Project Conventions
 

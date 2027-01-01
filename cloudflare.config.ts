@@ -28,7 +28,7 @@ export default defineConfig({
 			ASSETS: bindings.assets(),
 			SUPABASE_URL: bindings.secret(),
 			SUPABASE_KEY: bindings.secret(),
-			CORS_ALLOWED_ORIGINS: bindings.secret(),
+			CORS_ALLOWED_ORIGINS: bindings.text(process.env.CORS_ALLOWED_ORIGINS ?? ""),
 		},
 	},
 });
