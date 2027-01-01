@@ -219,11 +219,11 @@ the suite is green, verify end-to-end behavior by hand when touching those paths
 
 ### Environment Variables
 
-Set the Supabase and CORS secrets in Cloudflare Workers **Production** settings. Configure the same secrets in **Preview Base** so branch previews receive them, since previews do not inherit production secrets. In **Workers Builds → Build variables and secrets**, set `CORS_ALLOWED_ORIGINS` as a build secret; the version deploy script passes it to `cf` in a temporary secrets file. Existing Supabase Worker secrets do not need to be copied into Build settings unless Cloudflare reports them missing too. For local development, copy `.dev.vars.example` to `.dev.vars` and fill in the Supabase values. Replace the comma-only CORS value with the comma-separated allowed origins, or keep it to disable cross-origin access. The `deploy:preview` command uploads secrets from the untracked `.dev.vars` file.
+Set the Supabase secrets in Cloudflare Workers **Production** settings. Configure them in **Preview Base** too if branch previews need them, since previews do not inherit production secrets. In **Workers Builds → Build variables and secrets**, set `CORS_ALLOWED_ORIGINS` as a non-secret build variable; it is uploaded as a Worker variable from `cloudflare.config.ts`. Use `,` to disable cross-origin access. For local development, copy `.dev.vars.example` to `.dev.vars` and fill in the Supabase values. The `deploy:preview` command uploads secrets from the untracked `.dev.vars` file.
 
 - `SUPABASE_URL`: Supabase project URL
 - `SUPABASE_KEY`: Supabase service key
-- `CORS_ALLOWED_ORIGINS`: required secret containing a comma-separated origin allow-list. Use `,` to configure an empty list and disable cross-origin access. Set it in both Production and Preview Base.
+- `CORS_ALLOWED_ORIGINS`: Worker variable containing a comma-separated origin allow-list. Use `,` to configure an empty list and disable cross-origin access. Set the runtime value in Production and Preview Base, and set the same value in Workers Builds.
 
 ## Project Conventions
 
