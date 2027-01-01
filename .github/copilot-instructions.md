@@ -219,11 +219,11 @@ the suite is green, verify end-to-end behavior by hand when touching those paths
 
 ### Environment Variables
 
-Set the Supabase secrets in Cloudflare Workers settings. For local development, copy `.dev.vars.example` to `.dev.vars` and fill in the Supabase values.
+Set the Supabase and CORS secrets in Cloudflare Workers **Production** settings. Configure the same secrets in **Preview Base** so branch previews receive them, since previews do not inherit production secrets. For local development, copy `.dev.vars.example` to `.dev.vars` and fill in the Supabase values. Replace the comma-only CORS value with the comma-separated allowed origins, or keep it to disable cross-origin access. The `deploy:preview` command uploads secrets from the untracked `.dev.vars` file.
 
 - `SUPABASE_URL`: Supabase project URL
 - `SUPABASE_KEY`: Supabase service key
-- `CORS_ALLOWED_ORIGINS`: optional comma-separated origin allow-list. Configure it as a non-secret Cloudflare Builds environment variable; leave it unset or empty to disable cross-origin access.
+- `CORS_ALLOWED_ORIGINS`: required secret containing a comma-separated origin allow-list. Use `,` to configure an empty list and disable cross-origin access. Set it in both Production and Preview Base.
 
 ## Project Conventions
 
