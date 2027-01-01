@@ -36,3 +36,7 @@ npm run test:coverage
 ```
 
 See the [tests/README.md](tests/README.md) for more information about writing and running tests.
+
+### Cloudflare Workers Builds
+
+Cloudflare Workers Builds runs `pnpm run build`, then uses `pnpm run deploy` for production and `pnpm run deploy:version` for branch builds. Add `CORS_ALLOWED_ORIGINS` as a secret under the Worker's **Settings → Build → Build variables and secrets** so branch version uploads can pass it to Cloudflare. Use `,` to disable cross-origin access. Configure the CORS Worker secret separately in Production and Preview Base for runtime requests.
